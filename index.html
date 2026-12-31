@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AGS Voice Studio - 2D Cartoon TTS (MP3)</title>
+  <!-- Fast Browser MP3 Encoder -->
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --card-border: #24324d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --purple: #8b5cf6;
+      --green: #10b981;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      margin: 0; padding: 16px; background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text); min-height: 100vh;
+    }
+    .container { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+
+    /* Header & Language Slide Toggle */
+    .header {
+      background: rgba(19, 28, 49, 0.9); border: 1px solid var(--card-border);
+      border-radius: 18px; padding: 18px 22px; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    .brand h1 { margin: 0; font-size: 1.45rem; background: linear-gradient(90deg, #38bdf8, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .brand p { margin: 3px 0 0; font-size: 0.85rem; color: var(--muted); }
+
+    /* Slide Switch (Bengali <-> Hindi) */
+    .lang-switch-wrap { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.92rem; }
+    .lang-label { color: var(--muted); transition: 0.25s; }
+    .lang-label.active { color: #fff; text-shadow: 0 0 10px rgba(56,189,248,0.7); }
+    .switch { position: relative; display: inline-block; width: 64px; height: 32px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0; border-radius: 34px;
+      background: linear-gradient(90deg, #0ea5e9, #6366f1);
+      transition: 0.3s; box-shadow: inset 0 2px 6px rgba(0,0,0,0.4);
+    }
+    .slider::before {
+      content: ""; position: absolute; height: 24px; width: 24px; left: 4px; bottom: 4px;
+      background: #fff; border-radius: 50%; transition: 0.3s;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+    input:checked + .slider { background: linear-gradient(90deg, #f97316, #ec4899); }
+    input:checked + .slider::before { transform: translateX(32px); }
+
+    /* API Keys Panel */
+    .api-card {
+      background: var(--card); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 16px 20px;
+    }
+    .api-card label { display: block; font-size: 0.88rem; font-weight: 600; color: #cbd5e1; margin-bottom: 8px; }
+    textarea, select {
+      width: 100%; background: #0b1120; color: var(--text);
+      border: 1px solid #334155; border-radius: 10px; padding: 10px 12px;
+      font-size: 0.92rem; outline: none; transition: 0.2s; resize: vertical;
+    }
+    textarea:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56,189,248,0.18); }
+    .api-actions { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+    .badge {
+      font-size: 0.78rem; padding: 4px 10px; border-radius: 99px;
+      background: rgba(56,189,248,0.15); color: var(--accent); font-weight: 600;
+    }
+
+    /* Section Title */
+    .section-title {
+      font-size: 1.05rem; font-weight: 700; color: #e2e8f0;
+      margin: 6px 0 -8px; display: flex; align-items: center; gap: 8px;
+    }
+
+    /* Grid for 2 Side-by-Side Cards */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* Character Card */
+    .char-card {
+      background: var(--card); border: 1px solid var(--card-border);
+      border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
+      transition: 0.25s; box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+    .char-card:hover { border-color: #3b5280; }
+    .char-card.loading { border-color: var(--accent); box-shadow: 0 0 22px rgba(56,189,248,0.22); }
+
+    .avatar-box {
+      display: flex; align-items: center; gap: 14px;
+      background: rgba(11,17,32,0.7); border-radius: 14px; padding: 10px 14px;
+      border: 1px solid rgba(51,65,85,0.6);
+    }
+    .avatar-svg { width: 64px; height: 64px; flex-shrink: 0; border-radius: 50%; background: #1e293b; padding: 4px; }
+    .char-card.loading .avatar-svg { animation: pulseAvatar 0.9s infinite alternate ease-in-out; }
+    @keyframes pulseAvatar {
+      from { transform: scale(1); box-shadow: 0 0 0 rgba(56,189,248,0); }
+      to { transform: scale(1.07); box-shadow: 0 0 18px rgba(56,189,248,0.65); }
+    }
+    .char-meta h3 { margin: 0; font-size: 1.05rem; color: #f8fafc; }
+    .char-meta span { font-size: 0.8rem; color: var(--muted); }
+
+    /* Age Selector */
+    .age-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .age-row label { font-size: 0.84rem; color: #cbd5e1; font-weight: 600; white-space: nowrap; }
+    .age-row select { width: 130px; padding: 6px 10px; font-weight: 600; }
+
+    /* Stylish Buttons */
+    .btn {
+      border: none; border-radius: 10px; padding: 11px 16px;
+      font-size: 0.92rem; font-weight: 700; cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-save {
+      background: linear-gradient(135deg, #334155, #475569); color: #f8fafc;
+      border: 1px solid #64748b;
+    }
+    .btn-save:hover { box-shadow: 0 4px 12px rgba(100,116,139,0.4); }
+    .btn-gen {
+      background: linear-gradient(135deg, #0ea5e9, #7c3aed); color: #fff; flex: 1;
+      box-shadow: 0 4px 14px rgba(14,165,233,0.35);
+    }
+    .btn-gen:hover:not(:disabled) { box-shadow: 0 6px 20px rgba(124,58,237,0.5); }
+    .btn-dl {
+      background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+      box-shadow: 0 4px 14px rgba(16,185,129,0.35); display: none;
+    }
+    .btn-dl:hover { box-shadow: 0 6px 18px rgba(16,185,129,0.55); }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* Glowing Processing Bar */
+    .progress-wrap {
+      display: none; width: 100%; height: 6px; background: #0b1120;
+      border-radius: 99px; overflow: hidden; border: 1px solid #1e293b;
+    }
+    .char-card.loading .progress-wrap { display: block; }
+    .progress-bar {
+      width: 45%; height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, transparent, #38bdf8, #a78bfa, transparent);
+      animation: slideLoad 1.1s infinite linear;
+    }
+    @keyframes slideLoad {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(260%); }
+    }
+
+    .status { font-size: 0.82rem; color: var(--muted); min-height: 18px; }
+    .status.ok { color: #34d399; }
+    .status.err { color: #f87171; }
+    audio { width: 100%; height: 38px; display: none; margin-top: 2px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header & Language Slide Toggle -->
+    <div class="header">
+      <div class="brand">
+        <h1>🎙️ AGS Voice Studio</h1>
+        <p>2D Cartoon Character TTS • Instant MP3 Download</p>
+      </div>
+      <div class="lang-switch-wrap">
+        <span id="lblBn" class="lang-label active">বাংলা</span>
+        <label class="switch" title="বাংলা / হিন্দি পরিবর্তন করুন">
+          <input type="checkbox" id="langToggle" onchange="toggleLanguage()">
+          <span class="slider"></span>
+        </label>
+        <span id="lblHi" class="lang-label">हिन्दी</span>
+      </div>
+    </div>
+
+    <!-- API Keys Rotation -->
+    <div class="api-card">
+      <label for="apiKeys">🔑 Gemini API Keys (প্রতি লাইনে একটি করে ৩–৪টি key পেস্ট করো — শুধু তোমার ব্রাউজারেই সেভ থাকবে)</label>
+      <textarea id="apiKeys" rows="3" placeholder="AIzaSy...&#10;AIzaSy...&#10;AIzaSy..."></textarea>
+      <div class="api-actions">
+        <button class="btn btn-save" onclick="saveKeys()">💾 Save Keys</button>
+        <span id="keyBadge" class="badge">0 keys saved</span>
+        <span id="apiStatus" class="status"></span>
+      </div>
+    </div>
+
+    <!-- Section 1: 19 Year Girl & Boy -->
+    <div class="section-title">🧑 ১৯ বছরের ছেলে-মেয়ে (Young Adults)</div>
+    <div class="grid-2" id="secYouth"></div>
+
+    <!-- Section 2: Kids (1-18 years, default 6) -->
+    <div class="section-title">🧒 ছোট বাচ্চা (বয়স ১–১৮ বছর, ডিফল্ট ৬ বছর)</div>
+    <div class="grid-2" id="secKids"></div>
+
+    <!-- Section 3: Elderly Grandmother & Grandfather -->
+    <div class="section-title">👵👴 বুড়ি (দিদিমা) ও বুড়ো (দাদু)</div>
+    <div class="grid-2" id="secElderly"></div>
+  </div>
+
+  <script>
+    // 2D Cartoon SVG Avatars
+    const AVATARS = {
+      girl19: `<svg class="avatar-svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#312e81"/><path d="M22 52 C20 20, 80 20, 78 52 L82 78 C68 72, 32 72, 18 78 Z" fill="#1e1b4b"/><circle cx="50" cy="48" r="24" fill="#fde68a"/><path d="M26 42 Q50 18 74 42 Q58 30 26 42Z" fill="#1e1b4b"/><circle cx="42" cy="47" r="3.2" fill="#0f172a"/><circle cx="58" cy="47" r="3.2" fill="#0f172a"/><path d="M43 58 Q50 64 57 58" stroke="#be123c" stroke-width="2.8" fill="none" stroke-linecap="round"/><circle cx="35" cy="53" r="3.5" fill="#fca5a5" opacity="0.6"/><circle cx="65" cy="53" r="3.5" fill="#fca5a5" opacity="0.6"/></svg>`,
+      boy19:  `<svg class="avatar-svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#0c4a6e"/><circle cx="50" cy="50" r="24" fill="#fcd34d"/><path d="M26 42 Q32 18 52 20 Q74 20 74 42 Q58 26 26 42Z" fill="#0f172a"/><circle cx="42" cy="49" r="3.2" fill="#0f172a"/><circle cx="58" cy="49" r="3.2" fill="#0f172a"/><path d="M43 61 Q50 66 57 61" stroke="#7c2d12" stroke-width="2.8" fill="none" stroke-linecap="round"/></svg>`,
+      kidGirl:`<svg class="avatar-svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#831843"/><circle cx="24" cy="40" r="10" fill="#1f2937"/><circle cx="76" cy="40" r="10" fill="#1f2937"/><circle cx="50" cy="50" r="23" fill="#fef08a"/><path d="M27 42 Q50 22 73 42 Z" fill="#1f2937"/><circle cx="42" cy="49" r="3.5" fill="#0f172a"/><circle cx="58" cy="49" r="3.5" fill="#0f172a"/><circle cx="41" cy="48" r="1" fill="#fff"/><circle cx="57" cy="48" r="1" fill="#fff"/><path d="M44 60 Q50 67 56 60" stroke="#e11d48" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
+      kidBoy: `<svg class="avatar-svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#065f46"/><circle cx="50" cy="52" r="23" fill="#fde68a"/><path d="M27 44 Q50 18 73 44 Z" fill="#38bdf8"/><rect x="44" y="38" width="32" height="6" rx="3" fill="#0284c7"/><circle cx="42" cy="51" r="3.5" fill="#0f172a"/><circle cx="58" cy="51" r="3.5" fill="#0f172a"/><path d="M44 62 Q50 68 56 62" stroke="#b45309" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
+      buri:   `<svg class="avatar-svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#4c1d95"/><circle cx="50" cy="24" r="11" fill="#e2e8f0"/><circle cx="50" cy="52" r="23" fill="#fed7aa"/><path d="M27 44 Q50 24 73 44 Z" fill="#e2e8f0"/><circle cx="42" cy="51" r="7" fill="none" stroke="#94a3b8" stroke-width="2.2"/><circle cx="58" cy="51" r="7" fill="none" stroke="#94a3b8" stroke-width="2.2"/><line x1="49" y1="51" x2="51" y2="51" stroke="#94a3b8" stroke-width="2.2"/><circle cx="42" cy="51" r="2.2" fill="#0f172a"/><circle cx="58" cy="51" r="2.2" fill="#0f172a"/><path d="M45 64 Q50 67 55 64" stroke="#9a3412" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`,
+      buro:   `<svg class="avatar-svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#334155"/><circle cx="50" cy="50" r="23" fill="#fed7aa"/><path d="M28 40 Q50 26 72 40" stroke="#cbd5e1" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="42" cy="49" r="6.5" fill="none" stroke="#64748b" stroke-width="2.2"/><circle cx="58" cy="49" r="6.5" fill="none" stroke="#64748b" stroke-width="2.2"/><circle cx="42" cy="49" r="2.2" fill="#0f172a"/><circle cx="58" cy="49" r="2.2" fill="#0f172a"/><path d="M38 60 Q50 56 62 60 Q50 66 38 60Z" fill="#e2e8f0"/></svg>`
+    };
+
+    const CHARACTERS = [
+      { id: 'girl19', section: 'secYouth', name: '১৯ বছরের মেয়ে', sub: 'Young Female (Sweet & Clear)', voice: 'Aoede', pitch: 1.04, speed: 0.98, style: 'Speak like a sweet, expressive 19-year-old girl.' },
+      { id: 'boy19',  section: 'secYouth', name: '১৯ বছরের ছেলে', sub: 'Young Male (Hero & Clear)', voice: 'Puck', pitch: 0.98, speed: 1.00, style: 'Speak like a confident, expressive 19-year-old boy.' },
+      { id: 'kidGirl',section: 'secKids',  name: 'মেয়ে বাচ্চা', sub: 'Girl (Age 1–18)', voice: 'Zephyr', isKid: true, gender: 'girl' },
+      { id: 'kidBoy', section: 'secKids',  name: 'ছেলে বাচ্চা', sub: 'Boy (Age 1–18)', voice: 'Puck',   isKid: true, gender: 'boy' },
+      { id: 'buri',   section: 'secElderly', name: 'বুড়ি (দিদিমা)', sub: 'Elderly Grandmother', voice: 'Leda', pitch: 0.85, speed: 0.86, style: 'Speak slowly and warmly like a 70-year-old grandmother.' },
+      { id: 'buro',   section: 'secElderly', name: 'বুড়ো (দাদু)', sub: 'Elderly Grandfather', voice: 'Charon', pitch: 0.78, speed: 0.85, style: 'Speak slowly like a wise, deep-voiced 75-year-old grandfather.' }
+    ];
+
+    let currentLang = 'Bengali';
+    let currentKeyIndex = 0;
+
+    function buildAgeOptions() {
+      let html = '';
+      for (let i = 1; i <= 18; i++) {
+        html += `<option value="${i}" ${i === 6 ? 'selected' : ''}>${i} বছর</option>`;
+      }
+      return html;
+    }
+
+    function renderCards() {
+      CHARACTERS.forEach(c => {
+        const container = document.getElementById(c.section);
+        const ageHtml = c.isKid ? `
+          <div class="age-row">
+            <label for="age-${c.id}">বয়স নির্বাচন করো:</label>
+            <select id="age-${c.id}">${buildAgeOptions()}</select>
+          </div>` : '';
+
+        const card = document.createElement('div');
+        card.className = 'char-card';
+        card.id = `card-${c.id}`;
+        card.innerHTML = `
+          <div class="avatar-box">
+            ${AVATARS[c.id]}
+            <div class="char-meta">
+              <h3>${c.name}</h3>
+              <span>${c.sub}</span>
+            </div>
+          </div>
+          ${ageHtml}
+          <textarea id="text-${c.id}" rows="3" placeholder="এখানে ডায়লগ লেখো বা পেস্ট করো..."></textarea>
+          <div class="progress-wrap"><div class="progress-bar"></div></div>
+          <div class="btn-row">
+            <button id="btn-${c.id}" class="btn btn-gen" onclick="generateVoice('${c.id}')">✨ Generate Voice</button>
+            <a id="dl-${c.id}" class="btn btn-dl" download="${c.id}.mp3">⬇️ Download MP3</a>
+          </div>
+          <div id="status-${c.id}" class="status"></div>
+          <audio id="audio-${c.id}" controls></audio>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function toggleLanguage() {
+      const isHi = document.getElementById('langToggle').checked;
+      currentLang = isHi ? 'Hindi' : 'Bengali';
+      document.getElementById('lblBn').classList.toggle('active', !isHi);
+      document.getElementById('lblHi').classList.toggle('active', isHi);
+    }
+
+    function getKeys() {
+      return document.getElementById('apiKeys').value.split('\n').map(k => k.trim()).filter(Boolean);
+    }
+
+    function saveKeys() {
+      const keys = getKeys();
+      localStorage.setItem('ags_gemini_keys', JSON.stringify(keys));
+      document.getElementById('keyBadge').textContent = `${keys.length} key${keys.length === 1 ? '' : 's'} saved`;
+      const s = document.getElementById('apiStatus');
+      s.className = 'status ok';
+      s.textContent = `✓ ${keys.length}টি key ব্রাউজারে সেভ হয়েছে!`;
+    }
+
+    function getKidParams(age, gender) {
+      // Smooth pitch/speed scaling from age 1 (highest/cutest) to 18 (young adult)
+      const factor = (18 - age) / 17; // 1.0 at age 1, 0.0 at age 18
+      const basePitch = gender === 'girl' ? 1.05 : 1.00;
+      const pitch = basePitch + factor * 0.42; // up to ~1.47 for toddlers
+      const speed = 0.96 + (age < 6 ? 0.08 : age < 12 ? 0.04 : 0.0);
+      const style = gender === 'girl'
+        ? `Speak like a cute ${age}-year-old little girl.`
+        : `Speak like a cute ${age}-year-old little boy.`;
+      return { pitch, speed, style };
+    }
+
+    function pcmBase64ToFloat32(base64) {
+      const bin = atob(base64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const pcm16 = new Int16Array(bytes.buffer);
+      const f32 = new Float32Array(pcm16.length);
+      for (let i = 0; i < pcm16.length; i++) f32[i] = pcm16[i] / 32768;
+      return f32;
+    }
+
+    function resampleToInt16(float32Data, pitch, speed) {
+      const rate = pitch * speed;
+      const outLen = Math.max(1, Math.floor(float32Data.length / rate));
+      const out = new Int16Array(outLen);
+      for (let i = 0; i < outLen; i++) {
+        const src = i * rate;
+        const i0 = Math.floor(src);
+        const i1 = Math.min(i0 + 1, float32Data.length - 1);
+        const frac = src - i0;
+        const sample = float32Data[i0] * (1 - frac) + float32Data[i1] * frac;
+        out[i] = Math.max(-1, Math.min(1, sample)) * 32767;
+      }
+      return out;
+    }
+
+    function encodeMP3(int16Samples, sampleRate) {
+      const mp3enc = new lamejs.Mp3Encoder(1, sampleRate, 128);
+      const chunks = [];
+      const blockSize = 1152;
+      for (let i = 0; i < int16Samples.length; i += blockSize) {
+        const buf = mp3enc.encodeBuffer(int16Samples.subarray(i, i + blockSize));
+        if (buf.length > 0) chunks.push(buf);
+      }
+      const end = mp3enc.flush();
+      if (end.length > 0) chunks.push(end);
+      return new Blob(chunks, { type: 'audio/mp3' });
+    }
+
+    async function generateVoice(charId) {
+      const keys = getKeys();
+      const statusEl = document.getElementById(`status-${charId}`);
+      if (keys.length === 0) {
+        statusEl.className = 'status err';
+        statusEl.textContent = 'আগে ওপরে অন্তত ১টি Gemini API Key দাও!';
+        return;
+      }
+      const text = document.getElementById(`text-${charId}`).value.trim();
+      if (!text) {
+        statusEl.className = 'status err';
+        statusEl.textContent = 'আগে টেক্সট বক্সে ডায়লগ লেখো!';
+        return;
+      }
+
+      const c = CHARACTERS.find(x => x.id === charId);
+      let pitch = c.pitch, speed = c.speed, style = c.style;
+      let fileTag = charId;
+
+      if (c.isKid) {
+        const age = parseInt(document.getElementById(`age-${charId}`).value, 10);
+        const kp = getKidParams(age, c.gender);
+        pitch = kp.pitch; speed = kp.speed; style = kp.style;
+        fileTag = `${charId}-${age}y`;
+      }
+
+      const card = document.getElementById(`card-${charId}`);
+      const btn = document.getElementById(`btn-${charId}`);
+      const dl = document.getElementById(`dl-${charId}`);
+      const audio = document.getElementById(`audio-${charId}`);
+
+      card.classList.add('loading');
+      btn.disabled = true;
+      dl.style.display = 'none';
+      audio.style.display = 'none';
+      statusEl.className = 'status';
+      statusEl.textContent = `ভয়েস তৈরি হচ্ছে (${currentLang})...`;
+
+      let lastErr = null;
+      for (let attempt = 0; attempt < keys.length; attempt++) {
+        const keyIdx = (currentKeyIndex + attempt) % keys.length;
+        const apiKey = keys[keyIdx];
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `${style} Speak naturally in ${currentLang}.\nSay: ${text}` }] }],
+              generationConfig: {
+                responseModalities: ['AUDIO'],
+                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: c.voice } } }
+              }
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+
+          const b64 = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+          if (!b64) throw new Error('অডিও পাওয়া যায়নি।');
+
+          const f32 = pcmBase64ToFloat32(b64);
+          const int16 = resampleToInt16(f32, pitch, speed);
+          const mp3Blob = encodeMP3(int16, 24000);
+          const urlObj = URL.createObjectURL(mp3Blob);
+
+          audio.src = urlObj;
+          audio.style.display = 'block';
+          audio.play().catch(() => {});
+
+          dl.href = urlObj;
+          dl.download = `ags-${fileTag}-${currentLang.toLowerCase()}.mp3`;
+          dl.style.display = 'inline-flex';
+
+          currentKeyIndex = (keyIdx + 1) % keys.length;
+          statusEl.className = 'status ok';
+          statusEl.textContent = `✓ রেডি! (Key #${keyIdx + 1} দিয়ে MP3 তৈরি হয়েছে)`;
+          card.classList.remove('loading');
+          btn.disabled = false;
+          return;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+
+      card.classList.remove('loading');
+      btn.disabled = false;
+      statusEl.className = 'status err';
+      statusEl.textContent = `সমস্যা হয়েছে: ${lastErr?.message || 'Unknown error'}`;
+    }
+
+    (function init() {
+      renderCards();
+      try {
+        const saved = JSON.parse(localStorage.getItem('ags_gemini_keys') || '[]');
+        if (saved.length) {
+          document.getElementById('apiKeys').value = saved.join('\n');
+          document.getElementById('keyBadge').textContent = `${saved.length} key${saved.length === 1 ? '' : 's'} saved`;
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
