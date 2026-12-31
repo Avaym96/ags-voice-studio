@@ -421,6 +421,7 @@
   let audioCache = {};
   let currentAnimalCat = 'animals';
   let currentAnimalMood = 'Normal';
+  let cachedTextModel = null;
 
   const CHARACTERS = [
     // Narration (6)
@@ -515,6 +516,7 @@
     document.getElementById('geminiKeys').value = g;
     localStorage.setItem('ags_gemini_keys', g);
     localStorage.setItem('ags_pixabay_key', p);
+    cachedTextModel = null;
     document.getElementById('keyStatus').textContent = '✅ API Keys browser-e save hoye geche!';
   }
 
@@ -739,7 +741,7 @@
     }
   }
 
-  // SHARED SMART TRANSLATION (Auto-Fallback Models + Quick Dictionary)
+  // SHARED SMART TRANSLATION (Auto-Detect Working Model + Quick Dictionary)
   function quickBanglishMap(text) {
     let out = text.toLowerCase();
     for (const [k, v] of Object.entries(QUICK_SFX_MAP)) {
@@ -751,8 +753,6 @@
     }
     return out;
   }
-
-  let cachedTextModel = null;
 
   async function getWorkingTextModel(key) {
     if (cachedTextModel) return cachedTextModel;
