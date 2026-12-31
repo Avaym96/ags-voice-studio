@@ -752,36 +752,48 @@
     return out;
   }
 
+  let cachedTextModel = null;
+
+  async function getWorkingTextModel(key) {
+    if (cachedTextModel) return cachedTextModel;
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+    if (!res.ok) throw new Error(`Models list error (${res.status})`);
+    const data = await res.json();
+    const list = (data.models || []).filter(m =>
+      (m.supportedGenerationMethods || []).includes('generateContent') &&
+      !/tts|embedding|imagen|veo|audio/i.test(m.name)
+    );
+    const preferred = list.find(m => /flash/i.test(m.name)) || list[0];
+    if (!preferred) throw new Error('Tomar API key-te kono text model pawa jayni.');
+    cachedTextModel = preferred.name.replace(/^models\//, '');
+    return cachedTextModel;
+  }
+
   async function translateToEnglishKeyword(userText) {
     const mapped = quickBanglishMap(userText);
     const key = getNextGeminiKey();
     if (!key) {
       return { kw: mapped, err: '⚠️ Gemini API Key save kora nei! Uporer box-e valid AIzaSy... key diye Save Keys click koro.' };
     }
-    const models = ['gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-1.5-flash'];
     const prompt = `Translate this Bengali/Hindi/Banglish/Hinglish search request into 1 to 3 simple English keywords ONLY (no quotes, no explanation). Examples: "kheksial" -> fox, "sokuner sound" -> vulture sound, "ghorar sound" -> horse sound, "brishti porar shobdo" -> rain sound. Input: "${userText}"`;
-    let lastStatus = '';
-    for (const model of models) {
+    try {
+      const model = await getWorkingTextModel(key);
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
-      try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-        });
-        if (!res.ok) {
-          lastStatus = `${res.status} (${model})`;
-          if (res.status === 404) continue;
-          return { kw: mapped, err: `❌ Gemini Error (${lastStatus}): Key check koro.` };
-        }
-        const data = await res.json();
-        const out = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim().replace(/['"]/g, '');
-        if (out) return { kw: out, err: null };
-      } catch (e) {
-        return { kw: mapped, err: `❌ Network Error: ${e.message}` };
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      if (!res.ok) {
+        return { kw: mapped, err: `❌ Gemini Error (${res.status} - ${model}): Key check koro.` };
       }
+      const data = await res.json();
+      const out = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim().replace(/['"]/g, '');
+      if (!out) return { kw: mapped, err: '⚠️ Gemini kono keyword ferot dayni.' };
+      return { kw: out, err: null };
+    } catch (e) {
+      return { kw: mapped, err: `❌ Error: ${e.message}` };
     }
-    return { kw: mapped, err: `❌ Kono model pawa jayni (${lastStatus}).` };
   }
 
   // ANIMAL TAB
