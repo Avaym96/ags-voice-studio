@@ -747,13 +747,11 @@
     return out;
   }
 
- async function translateToEnglishKeyword(userText) {
+async function translateToEnglishKeyword(userText) {
     const mapped = quickBanglishMap(userText);
     const key = getNextGeminiKey();
-    const st = document.getElementById('sfxSearchStatus') || document.getElementById('animalStatus') || document.getElementById('imgStatus');
     if (!key) {
-      if (st) st.textContent = '⚠️ Gemini API Key save kora nei! Uporer box-e valid AIzaSy... key diye Save Keys click koro.';
-      return mapped;
+      return { kw: mapped, err: '⚠️ Gemini API Key save kora nei! Uporer box-e valid AIzaSy... key diye Save Keys click koro.' };
     }
     const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
     const prompt = `Translate this Bengali/Hindi/Banglish/Hinglish search request into 1 to 3 simple English keywords ONLY (no quotes, no explanation). Input: "${userText}"`;
@@ -764,69 +762,48 @@
         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
       });
       if (!res.ok) {
-        const err = await res.text();
-        if (st) st.textContent = `❌ Gemini Error (${res.status}): Key check koro!`;
-        console.error('Gemini Translate Error:', err);
-        return mapped;
+        return { kw: mapped, err: `❌ Gemini Error (${res.status}): Key invalid ba limit shesh! Check koro.` };
       }
       const data = await res.json();
       const out = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim().replace(/['"]/g, '');
-      return out || mapped;
+      if (!out) return { kw: mapped, err: '⚠️ Gemini kono keyword ferot dayni.' };
+      return { kw: out, err: null };
     } catch (e) {
-      if (st) st.textContent = `❌ Network Error: ${e.message}`;
-      return mapped;
+      return { kw: mapped, err: `❌ Network Error: ${e.message}` };
     }
   }
 
-  // ANIMAL TAB
-  function selectAnimalCat(cat, btn) {
-    currentAnimalCat = cat;
-    btn.parentElement.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    renderAnimalChips();
-  }
-  function selectAnimalMood(mood, btn) {
-    currentAnimalMood = mood;
-    btn.parentElement.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-  }
-  function renderAnimalChips() {
-    const box = document.getElementById('animalChips');
-    box.innerHTML = ANIMAL_CHIPS[currentAnimalCat].map(item =>
-      `<button class="chip" onclick="document.getElementById('animalInput').value='${item}'">${item}</button>`
-    ).join('');
-  }
-  async function generateAnimalVoice() {
-    const name = document.getElementById('animalInput').value.trim();
-    const st = document.getElementById('animalStatus');
-    if (!name) { st.textContent = '⚠️ Age ekta animal/bird/keet select koro ba likho!'; return; }
-    st.textContent = '⏳ Cartoon voice imitation toiri hochhe...';
-    try {
-      const engName = await translateToEnglishKeyword(name.includes('/') ? name.split('/')[1].trim() : name);
-      const prompt = `Imitate a realistic cartoon sound of "${engName}" (${currentAnimalCat}) in a ${currentAnimalMood} mood. Make expressive vocalizations.`;
-      const wavBlob = await callGeminiTTS(engName, 'Puck', prompt);
-      const aud = document.getElementById('animalAudio');
-      aud.src = URL.createObjectURL(wavBlob);
-      aud.style.display = 'block';
-      aud.play().catch(() => {});
-      st.textContent = `✅ Ready (${engName})! Audio player theke shuno ba 3-dot click kore download koro.`;
-    } catch (e) {
-      st.textContent = '❌ ' + e.message;
-    }
-  }
   async function searchAnimalRealSFX() {
     const raw = document.getElementById('animalInput').value.trim() || currentAnimalCat;
     const st = document.getElementById('animalStatus');
     const baseText = raw.includes('/') ? raw.split('/')[1].trim() : raw;
     st.textContent = '⏳ English keyword bujha hochhe...';
-    const kw = await translateToEnglishKeyword(baseText);
-    st.textContent = `🔎 Search Keyword: "${kw}"`;
+    const { kw, err } = await translateToEnglishKeyword(baseText);
+    st.textContent = err ? err : `🔎 Search Keyword: "${kw}"`;
     document.getElementById('animalLinks').innerHTML = `
       <div class="result-item">
         <span>Real copyright-free "<strong>${kw}</strong>" sound search:</span>
         <div class="btn-row">
           <a class="btn btn-orange" target="_blank" href="https://pixabay.com/sound-effects/search/${encodeURIComponent(kw)}/">Pixabay</a>
           <a class="btn btn-preview" target="_blank" href="https://mixkit.co/free-sound-effects/search/?q=${encodeURIComponent(kw)}">Mixkit</a>
+        </div>
+      </div>`;
+  }
+
+  async function smartSearchSFX() {
+    const raw = document.getElementById('sfxQuery').value.trim();
+    const st = document.getElementById('sfxSearchStatus');
+    const out = document.getElementById('sfxResults');
+    if (!raw) { st.textContent = '⚠️ Age sound description likho!'; return; }
+    st.textContent = '⏳ Keyword bujha hochhe...';
+    const { kw, err } = await translateToEnglishKeyword(raw);
+    st.textContent = err ? err : `🔎 Search Keyword: "${kw}"`;
+    out.innerHTML = `
+      <div class="result-item">
+        <span>Copyright-free direct search for <strong>${kw}</strong>:</span>
+        <div class="btn-row">
+          <a class="btn btn-orange" target="_blank" href="https://pixabay.com/sound-effects/search/${encodeURIComponent(kw)}/">Open Pixabay SFX</a>
+          <a class="btn btn-preview" target="_blank" href="https://mixkit.co/free-sound-effects/search/?q=${encodeURIComponent(kw)}">Open Mixkit SFX</a>
         </div>
       </div>`;
   }
