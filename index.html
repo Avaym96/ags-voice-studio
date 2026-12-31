@@ -390,27 +390,31 @@
       2. <strong>Create API key</strong> click kore <code>AIzaSy...</code> key-ta copy koro.<br>
       3. Uporer <strong>Gemini API Keys</strong> box-e paste kore <strong>Save Keys</strong> click koro.
     </p>
-   <div style="margin-top:4px;">Step 1</div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-top:10px;">
+      <a href="1000159343.jpeg" target="_blank" style="text-align:center; text-decoration:none; color:#94a3b8; font-size:0.8rem;">
+        <img src="1000159343.jpeg" alt="Step 1" style="width:100%; max-height:340px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a;">
+        <div style="margin-top:4px;">Step 1</div>
       </a>
-      <a href="%E2%80%8B1000159346.jpeg" target="_blank" style="text-align:center; text-decoration:none; color:#94a3b8; font-size:0.8rem;">
-        <img src="%E2%80%8B1000159346.jpeg" alt="Step 2" style="width:100%; max-height:340px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a;">
+      <a href="1000159345.jpeg" target="_blank" style="text-align:center; text-decoration:none; color:#94a3b8; font-size:0.8rem;">
+        <img src="1000159345.jpeg" alt="Step 2" style="width:100%; max-height:340px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a;">
         <div style="margin-top:4px;">Step 2</div>
       </a>
-      <a href="%E2%80%8B1000159343.jpeg" target="_blank" style="text-align:center; text-decoration:none; color:#94a3b8; font-size:0.8rem;">
-        <img src="%E2%80%8B1000159343.jpeg" alt="Step 3" style="width:100%; max-height:340px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a;">
+      <a href="1000159346.jpeg" target="_blank" style="text-align:center; text-decoration:none; color:#94a3b8; font-size:0.8rem;">
+        <img src="1000159346.jpeg" alt="Step 3" style="width:100%; max-height:340px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a;">
         <div style="margin-top:4px;">Step 3</div>
       </a>
-      <a href="%E2%80%8B1000159347.jpeg" target="_blank" style="text-align:center; text-decoration:none; color:#94a3b8; font-size:0.8rem;">
-        <img src="%E2%80%8B1000159347.jpeg" alt="Step 4" style="width:100%; max-height:340px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a;">
+      <a href="1000159347.jpeg" target="_blank" style="text-align:center; text-decoration:none; color:#94a3b8; font-size:0.8rem;">
+        <img src="1000159347.jpeg" alt="Step 4" style="width:100%; max-height:340px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a;">
         <div style="margin-top:4px;">Step 4</div>
       </a>
-      <a href="%E2%80%8B1000159349.jpeg" target="_blank" style="text-align:center; text-decoration:none; color:#94a3b8; font-size:0.8rem;">
-        <img src="%E2%80%8B1000159349.jpeg" alt="Step 5" style="width:100%; max-height:340px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a;">
+      <a href="1000159349.jpeg" target="_blank" style="text-align:center; text-decoration:none; color:#94a3b8; font-size:0.8rem;">
+        <img src="1000159349.jpeg" alt="Step 5" style="width:100%; max-height:340px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a;">
         <div style="margin-top:4px;">Step 5</div>
       </a>
     </div>
   </div>
 </div>
+
 <script>
   let currentLang = 'bn';
   let keyIndex = 0;
@@ -747,14 +751,14 @@
     return out;
   }
 
-async function translateToEnglishKeyword(userText) {
+  async function translateToEnglishKeyword(userText) {
     const mapped = quickBanglishMap(userText);
     const key = getNextGeminiKey();
     if (!key) {
       return { kw: mapped, err: '⚠️ Gemini API Key save kora nei! Uporer box-e valid AIzaSy... key diye Save Keys click koro.' };
     }
     const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
-    const prompt = `Translate this Bengali/Hindi/Banglish/Hinglish search request into 1 to 3 simple English keywords ONLY (no quotes, no explanation). Input: "${userText}"`;
+    const prompt = `Translate this Bengali/Hindi/Banglish/Hinglish search request into 1 to 3 simple English keywords ONLY (no quotes, no explanation). Examples: "kheksial" -> fox, "kheksial sound" -> fox sound, "ghorar sound" -> horse sound, "shiyaler dak" -> fox howl, "brishti porar shobdo" -> rain sound. Input: "${userText}"`;
     try {
       const res = await fetch(url, {
         method: 'POST',
@@ -773,6 +777,43 @@ async function translateToEnglishKeyword(userText) {
     }
   }
 
+  // ANIMAL TAB
+  function selectAnimalCat(cat, btn) {
+    currentAnimalCat = cat;
+    btn.parentElement.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderAnimalChips();
+  }
+  function selectAnimalMood(mood, btn) {
+    currentAnimalMood = mood;
+    btn.parentElement.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  function renderAnimalChips() {
+    const box = document.getElementById('animalChips');
+    box.innerHTML = ANIMAL_CHIPS[currentAnimalCat].map(item =>
+      `<button class="chip" onclick="document.getElementById('animalInput').value='${item}'">${item}</button>`
+    ).join('');
+  }
+  async function generateAnimalVoice() {
+    const name = document.getElementById('animalInput').value.trim();
+    const st = document.getElementById('animalStatus');
+    if (!name) { st.textContent = '⚠️ Age ekta animal/bird/keet select koro ba likho!'; return; }
+    st.textContent = '⏳ Cartoon voice imitation toiri hochhe...';
+    try {
+      const baseText = name.includes('/') ? name.split('/')[1].trim() : name;
+      const { kw: engName } = await translateToEnglishKeyword(baseText);
+      const prompt = `Imitate a realistic cartoon sound of "${engName}" (${currentAnimalCat}) in a ${currentAnimalMood} mood. Make expressive vocalizations.`;
+      const wavBlob = await callGeminiTTS(engName, 'Puck', prompt);
+      const aud = document.getElementById('animalAudio');
+      aud.src = URL.createObjectURL(wavBlob);
+      aud.style.display = 'block';
+      aud.play().catch(() => {});
+      st.textContent = `✅ Ready (${engName})! Audio player theke shuno ba 3-dot click kore download koro.`;
+    } catch (e) {
+      st.textContent = '❌ ' + e.message;
+    }
+  }
   async function searchAnimalRealSFX() {
     const raw = document.getElementById('animalInput').value.trim() || currentAnimalCat;
     const st = document.getElementById('animalStatus');
@@ -790,6 +831,7 @@ async function translateToEnglishKeyword(userText) {
       </div>`;
   }
 
+  // SFX SMART SEARCH
   async function smartSearchSFX() {
     const raw = document.getElementById('sfxQuery').value.trim();
     const st = document.getElementById('sfxSearchStatus');
@@ -798,25 +840,6 @@ async function translateToEnglishKeyword(userText) {
     st.textContent = '⏳ Keyword bujha hochhe...';
     const { kw, err } = await translateToEnglishKeyword(raw);
     st.textContent = err ? err : `🔎 Search Keyword: "${kw}"`;
-    out.innerHTML = `
-      <div class="result-item">
-        <span>Copyright-free direct search for <strong>${kw}</strong>:</span>
-        <div class="btn-row">
-          <a class="btn btn-orange" target="_blank" href="https://pixabay.com/sound-effects/search/${encodeURIComponent(kw)}/">Open Pixabay SFX</a>
-          <a class="btn btn-preview" target="_blank" href="https://mixkit.co/free-sound-effects/search/?q=${encodeURIComponent(kw)}">Open Mixkit SFX</a>
-        </div>
-      </div>`;
-  }
-
-  // SFX SMART SEARCH
-  async function smartSearchSFX() {
-    const raw = document.getElementById('sfxQuery').value.trim();
-    const st = document.getElementById('sfxSearchStatus');
-    const out = document.getElementById('sfxResults');
-    if (!raw) { st.textContent = '⚠️ Age sound description likho!'; return; }
-    st.textContent = '⏳ Keyword bujha hochhe...';
-    const kw = await translateToEnglishKeyword(raw);
-    st.textContent = `🔎 Search Keyword: "${kw}"`;
 
     out.innerHTML = `
       <div class="result-item">
@@ -895,8 +918,12 @@ async function translateToEnglishKeyword(userText) {
     const box = document.getElementById('imgPreview');
     if (!raw) { st.textContent = '⚠️ Age image description likho!'; return; }
     st.textContent = '⏳ Prompt English-e translate hochhe...';
-    const prompt = await translateToEnglishKeyword(raw);
-    st.textContent = `⏳ "${prompt}" image toiri hochhe...`;
+    const { kw: prompt, err } = await translateToEnglishKeyword(raw);
+    if (err) {
+      st.textContent = `${err} ("${prompt}" diye try hochhe...)`;
+    } else {
+      st.textContent = `⏳ "${prompt}" image toiri hochhe...`;
+    }
     const seed = Math.floor(Math.random() * 999999);
     const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=576&nologo=true&seed=${seed}`;
     box.innerHTML = `<img src="${url}" alt="AI Generated" onload="document.getElementById('imgStatus').textContent='✅ Image ready! Right-click ba long-press kore save koro.'" onerror="document.getElementById('imgStatus').textContent='❌ Image load hoyni, abar try koro.'" />`;
@@ -905,8 +932,8 @@ async function translateToEnglishKeyword(userText) {
     const raw = document.getElementById('imgPrompt').value.trim() || 'cartoon background png';
     const st = document.getElementById('imgStatus');
     st.textContent = '⏳ Pinterest search keyword toiri hochhe...';
-    const q = await translateToEnglishKeyword(raw);
-    st.textContent = `🔎 Pinterest: "${q}"`;
+    const { kw: q, err } = await translateToEnglishKeyword(raw);
+    st.textContent = err ? err : `🔎 Pinterest: "${q}"`;
     window.open(`https://www.pinterest.com/search/pins/?q=${encodeURIComponent(q)}`, '_blank');
   }
 
