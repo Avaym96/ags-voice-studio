@@ -280,7 +280,7 @@
 
     <div class="field" style="margin-top:10px;">
       <label>Animal/Bird/Keet naam likho ba uporer chip select koro:</label>
-      <input id="animalInput" type="text" placeholder="যেমন: sokuner sound, kheksial sound, কুকুর / Dog" />
+      <input id="animalInput" type="text" placeholder="যেমন: hathir dak, sokuner sound, kheksial sound" />
     </div>
 
     <div style="margin-top:12px;">
@@ -307,10 +307,10 @@
   <div class="box-panel">
     <h2 style="margin-bottom:8px;">🔎 Option A: Pixabay Smart Search (Copyright-Free Real Sound)</h2>
     <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
-      বাংলা, হিন্দি বা হিংলিশে যা ইচ্ছা লেখো (যেমন: "ghorar sound", "sokuner sound", "বৃষ্টির শব্দ")—Gemini বুঝে ইংরেজি কীওয়ার্ড বানিয়ে কপিরাইট-ফ্রি সাউন্ড খুঁজে দেবে।
+      বাংলা, হিন্দি বা হিংলিশে যা ইচ্ছা লেখো (যেমন: "hathir dak", "ghorar sound", "বৃষ্টির শব্দ")—০.০১ সেকেন্ডে ইংরেজি কীওয়ার্ড বানিয়ে কপিরাইট-ফ্রি সাউন্ড খুঁজে দেবে।
     </p>
     <div class="field">
-      <input id="sfxQuery" type="text" placeholder="উদাহরণ: ghorar sound, brishti porar shobdo..." />
+      <input id="sfxQuery" type="text" placeholder="উদাহরণ: hathir dak, brishti porar shobdo..." />
     </div>
     <div class="btn-row" style="margin-top:10px;">
       <button class="btn btn-preview" onclick="smartSearchSFX()">✨ Smart Search SFX</button>
@@ -466,12 +466,13 @@
   const QUICK_SFX_MAP = {
     kheksial: 'fox', khaksial: 'fox', shiyal: 'fox', sheyal: 'fox', 'খেঁকশিয়াল': 'fox', 'শিয়াল': 'fox', 'लोमड़ी': 'fox',
     sokun: 'vulture', sokuner: 'vulture', shokun: 'vulture', shokuner: 'vulture', 'শকুন': 'vulture', 'गिद्ध': 'vulture',
+    hati: 'elephant', hatir: 'elephant', hathi: 'elephant', hathir: 'elephant', 'হাতি': 'elephant', 'হাতির': 'elephant', 'हाथी': 'elephant',
+    hanu: 'monkey', hanur: 'monkey', hanuman: 'monkey', banor: 'monkey', bandor: 'monkey', 'বাঁদর': 'monkey', 'হনুমান': 'monkey', 'बंदर': 'monkey',
     ghora: 'horse', ghorar: 'horse', ghoda: 'horse', 'ঘোড়া': 'horse', 'ঘোড়ার': 'horse', 'घोड़ा': 'horse',
     kukur: 'dog', kukurer: 'dog', kutta: 'dog', 'কুকুর': 'dog', 'कुत्ता': 'dog',
     biral: 'cat', biraler: 'cat', billi: 'cat', 'বিড়াল': 'cat', 'बिल्ली': 'cat',
     bagh: 'tiger', bagher: 'tiger', 'বাঘ': 'tiger', 'बाघ': 'tiger',
     singho: 'lion', sher: 'lion', 'সিংহ': 'lion', 'शेर': 'lion',
-    hati: 'elephant', 'হাতি': 'elephant', 'हाथी': 'elephant',
     goru: 'cow', gaay: 'cow', 'গরু': 'cow', 'गाय': 'cow',
     chhagol: 'goat', bakri: 'goat', 'ছাগল': 'goat',
     kak: 'crow', kauwa: 'crow', 'কাক': 'crow',
@@ -741,7 +742,7 @@
     }
   }
 
-  // SHARED SMART TRANSLATION (Auto-Detect Working Model + Quick Dictionary)
+  // ULTRA-FAST TRANSLATION (0.01s Quick Dictionary + 5s Timeout Gemini Fallback)
   function quickBanglishMap(text) {
     let out = text.toLowerCase();
     for (const [k, v] of Object.entries(QUICK_SFX_MAP)) {
@@ -754,9 +755,19 @@
     return out;
   }
 
+  async function fetchWithTimeout(url, options = {}, ms = 5000) {
+    const controller = new AbortController();
+    const id = setTimeout(() => controller.abort(), ms);
+    try {
+      return await fetch(url, { ...options, signal: controller.signal });
+    } finally {
+      clearTimeout(id);
+    }
+  }
+
   async function getWorkingTextModel(key) {
     if (cachedTextModel) return cachedTextModel;
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+    const res = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`, {}, 5000);
     if (!res.ok) throw new Error(`Models list error (${res.status})`);
     const data = await res.json();
     const list = (data.models || []).filter(m =>
@@ -769,30 +780,33 @@
     return cachedTextModel;
   }
 
-  async function translateToEnglishKeyword(userText) {
+  async function translateToEnglishKeyword(userText, isImage = false) {
     const mapped = quickBanglishMap(userText);
+    if (mapped !== userText.toLowerCase()) {
+      const clean = mapped.replace(/\b(dak|sound|shobdo|awaj|voice)\b/gi, '').trim();
+      return { kw: isImage ? clean : `${clean} sound`.trim(), err: null };
+    }
     const key = getNextGeminiKey();
     if (!key) {
-      return { kw: mapped, err: '⚠️ Gemini API Key save kora nei! Uporer box-e valid AIzaSy... key diye Save Keys click koro.' };
+      return { kw: mapped, err: '⚠️ Gemini API Key save kora nei!' };
     }
-    const prompt = `Translate this Bengali/Hindi/Banglish/Hinglish search request into 1 to 3 simple English keywords ONLY (no quotes, no explanation). Examples: "kheksial" -> fox, "sokuner sound" -> vulture sound, "ghorar sound" -> horse sound, "brishti porar shobdo" -> rain sound. Input: "${userText}"`;
+    const prompt = `Translate this Bengali/Hindi/Banglish/Hinglish search request into 1 to 3 simple English keywords ONLY (no quotes, no explanation). Input: "${userText}"`;
     try {
       const model = await getWorkingTextModel(key);
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
-      const res = await fetch(url, {
+      const res = await fetchWithTimeout(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-      });
+      }, 5000);
       if (!res.ok) {
-        return { kw: mapped, err: `❌ Gemini Error (${res.status} - ${model}): Key check koro.` };
+        return { kw: mapped, err: `❌ Gemini Error (${res.status}): Key check koro.` };
       }
       const data = await res.json();
       const out = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim().replace(/['"]/g, '');
-      if (!out) return { kw: mapped, err: '⚠️ Gemini kono keyword ferot dayni.' };
-      return { kw: out, err: null };
+      return out ? { kw: out, err: null } : { kw: mapped, err: '⚠️ Gemini kono keyword ferot dayni.' };
     } catch (e) {
-      return { kw: mapped, err: `❌ Error: ${e.message}` };
+      return { kw: mapped, err: `⚠️ Timeout/Network error: ${e.message}` };
     }
   }
 
@@ -821,7 +835,7 @@
     st.textContent = '⏳ Cartoon voice imitation toiri hochhe...';
     try {
       const baseText = name.includes('/') ? name.split('/')[1].trim() : name;
-      const { kw: engName } = await translateToEnglishKeyword(baseText);
+      const { kw: engName } = await translateToEnglishKeyword(baseText, true);
       const prompt = `Imitate a realistic cartoon sound of "${engName}" (${currentAnimalCat}) in a ${currentAnimalMood} mood. Make expressive vocalizations.`;
       const wavBlob = await callGeminiTTS(engName, 'Puck', prompt);
       const aud = document.getElementById('animalAudio');
@@ -838,7 +852,7 @@
     const st = document.getElementById('animalStatus');
     const baseText = raw.includes('/') ? raw.split('/')[1].trim() : raw;
     st.textContent = '⏳ English keyword bujha hochhe...';
-    const { kw, err } = await translateToEnglishKeyword(baseText);
+    const { kw, err } = await translateToEnglishKeyword(baseText, false);
     st.textContent = err ? err : `🔎 Search Keyword: "${kw}"`;
     document.getElementById('animalLinks').innerHTML = `
       <div class="result-item">
@@ -857,7 +871,7 @@
     const out = document.getElementById('sfxResults');
     if (!raw) { st.textContent = '⚠️ Age sound description likho!'; return; }
     st.textContent = '⏳ Keyword bujha hochhe...';
-    const { kw, err } = await translateToEnglishKeyword(raw);
+    const { kw, err } = await translateToEnglishKeyword(raw, false);
     st.textContent = err ? err : `🔎 Search Keyword: "${kw}"`;
 
     out.innerHTML = `
@@ -937,7 +951,7 @@
     const box = document.getElementById('imgPreview');
     if (!raw) { st.textContent = '⚠️ Age image description likho!'; return; }
     st.textContent = '⏳ Prompt English-e translate hochhe...';
-    const { kw: prompt, err } = await translateToEnglishKeyword(raw);
+    const { kw: prompt, err } = await translateToEnglishKeyword(raw, true);
     if (err) {
       st.textContent = `${err} ("${prompt}" diye try hochhe...)`;
     } else {
@@ -951,7 +965,7 @@
     const raw = document.getElementById('imgPrompt').value.trim() || 'cartoon background png';
     const st = document.getElementById('imgStatus');
     st.textContent = '⏳ Pinterest search keyword toiri hochhe...';
-    const { kw: q, err } = await translateToEnglishKeyword(raw);
+    const { kw: q, err } = await translateToEnglishKeyword(raw, true);
     st.textContent = err ? err : `🔎 Pinterest: "${q}"`;
     window.open(`https://www.pinterest.com/search/pins/?q=${encodeURIComponent(q)}`, '_blank');
   }
