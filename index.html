@@ -280,7 +280,7 @@
 
     <div class="field" style="margin-top:10px;">
       <label>Animal/Bird/Keet naam likho ba uporer chip select koro:</label>
-      <input id="animalInput" type="text" placeholder="যেমন: কুকুর / Dog, কাক / Crow, ঝিঁঝিঁ পোকা / Cricket" />
+      <input id="animalInput" type="text" placeholder="যেমন: kheksial sound, কুকুর / Dog, কাক / Crow" />
     </div>
 
     <div style="margin-top:12px;">
@@ -307,7 +307,7 @@
   <div class="box-panel">
     <h2 style="margin-bottom:8px;">🔎 Option A: Pixabay Smart Search (Copyright-Free Real Sound)</h2>
     <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
-      বাংলা, হিন্দি বা হিংলিশে যা ইচ্ছা লেখো (যেমন: "ghorar sound", "বৃষ্টির শব্দ", "রাতের জঙ্গলের আওয়াজ")—Gemini বুঝে ইংরেজি কীওয়ার্ড বানিয়ে কপিরাইট-ফ্রি সাউন্ড খুঁজে দেবে।
+      বাংলা, হিন্দি বা হিংলিশে যা ইচ্ছা লেখো (যেমন: "ghorar sound", "kheksial sound", "বৃষ্টির শব্দ")—Gemini বুঝে ইংরেজি কীওয়ার্ড বানিয়ে কপিরাইট-ফ্রি সাউন্ড খুঁজে দেবে।
     </p>
     <div class="field">
       <input id="sfxQuery" type="text" placeholder="উদাহরণ: ghorar sound, brishti porar shobdo..." />
@@ -361,7 +361,7 @@
     <h2 style="margin-bottom:10px;">🖼️ Free Image (Pinterest + AI Image Creator)</h2>
     <div class="field">
       <label>কী ছবি চাই লেখো (বাংলা বা ইংরেজিতে):</label>
-      <input id="imgPrompt" type="text" placeholder="যেমন: village sunset cartoon background, cute parrot png..." />
+      <input id="imgPrompt" type="text" placeholder="যেমন: kheksial, village sunset cartoon background..." />
     </div>
     <div class="chips">
       <button class="chip" onclick="addImgTag('cute cartoon bird PNG transparent background')">🐦 পাখি PNG</button>
@@ -390,10 +390,7 @@
       2. <strong>Create API key</strong> click kore <code>AIzaSy...</code> key-ta copy koro.<br>
       3. Uporer <strong>Gemini API Keys</strong> box-e paste kore <strong>Save Keys</strong> click koro.
     </p>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-top:10px;">
-      <a href="%E2%80%8B1000159345.jpeg" target="_blank" style="text-align:center; text-decoration:none; color:#94a3b8; font-size:0.8rem;">
-        <img src="%E2%80%8B1000159345.jpeg" alt="Step 1" style="width:100%; max-height:340px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a;">
-        <div style="margin-top:4px;">Step 1</div>
+   <div style="margin-top:4px;">Step 1</div>
       </a>
       <a href="%E2%80%8B1000159346.jpeg" target="_blank" style="text-align:center; text-decoration:none; color:#94a3b8; font-size:0.8rem;">
         <img src="%E2%80%8B1000159346.jpeg" alt="Step 2" style="width:100%; max-height:340px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a;">
@@ -414,7 +411,6 @@
     </div>
   </div>
 </div>
-
 <script>
   let currentLang = 'bn';
   let keyIndex = 0;
@@ -463,6 +459,7 @@
   };
 
   const QUICK_SFX_MAP = {
+    kheksial: 'fox', khaksial: 'fox', shiyal: 'fox', sheyal: 'fox', 'খেঁকশিয়াল': 'fox', 'শিয়াল': 'fox', 'लोमड़ी': 'fox',
     ghora: 'horse', ghorar: 'horse', ghoda: 'horse', 'ঘোড়া': 'horse', 'ঘোড়ার': 'horse', 'घोड़ा': 'horse',
     kukur: 'dog', kukurer: 'dog', kutta: 'dog', 'কুকুর': 'dog', 'कुत्ता': 'dog',
     biral: 'cat', biraler: 'cat', billi: 'cat', 'বিড়াল': 'cat', 'बिल्ली': 'cat',
@@ -737,6 +734,39 @@
     }
   }
 
+  // SHARED SMART TRANSLATION (Gemini + Quick Dictionary Fallback)
+  function quickBanglishMap(text) {
+    let out = text.toLowerCase();
+    for (const [k, v] of Object.entries(QUICK_SFX_MAP)) {
+      if (/[^\x00-\x7F]/.test(k)) {
+        out = out.replaceAll(k, v);
+      } else {
+        out = out.replace(new RegExp(`\\b${k}\\b`, 'gi'), v);
+      }
+    }
+    return out;
+  }
+
+  async function translateToEnglishKeyword(userText) {
+    const mapped = quickBanglishMap(userText);
+    const key = getNextGeminiKey();
+    if (!key) return mapped;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+    const prompt = `Translate this Bengali/Hindi/Banglish/Hinglish search request into 1 to 3 simple English keywords ONLY (no quotes, no explanation). Examples: "kheksial" -> fox, "kheksial sound" -> fox sound, "ghorar sound" -> horse sound, "shiyaler dak" -> fox howl, "brishti porar shobdo" -> rain sound. Input: "${userText}"`;
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      if (!res.ok) return mapped;
+      const data = await res.json();
+      return (data?.candidates?.[0]?.content?.parts?.[0]?.text || mapped).trim().replace(/['"]/g, '');
+    } catch (e) {
+      return mapped;
+    }
+  }
+
   // ANIMAL TAB
   function selectAnimalCat(cat, btn) {
     currentAnimalCat = cat;
@@ -761,63 +791,36 @@
     if (!name) { st.textContent = '⚠️ Age ekta animal/bird/keet select koro ba likho!'; return; }
     st.textContent = '⏳ Cartoon voice imitation toiri hochhe...';
     try {
-      const prompt = `Imitate a realistic cartoon sound of "${name}" (${currentAnimalCat}) in a ${currentAnimalMood} mood. Make expressive vocalizations.`;
-      const wavBlob = await callGeminiTTS(name, 'Puck', prompt);
+      const engName = await translateToEnglishKeyword(name.includes('/') ? name.split('/')[1].trim() : name);
+      const prompt = `Imitate a realistic cartoon sound of "${engName}" (${currentAnimalCat}) in a ${currentAnimalMood} mood. Make expressive vocalizations.`;
+      const wavBlob = await callGeminiTTS(engName, 'Puck', prompt);
       const aud = document.getElementById('animalAudio');
       aud.src = URL.createObjectURL(wavBlob);
       aud.style.display = 'block';
       aud.play().catch(() => {});
-      st.textContent = '✅ Ready! Audio player theke shuno ba 3-dot click kore download koro.';
+      st.textContent = `✅ Ready (${engName})! Audio player theke shuno ba 3-dot click kore download koro.`;
     } catch (e) {
       st.textContent = '❌ ' + e.message;
     }
   }
-  function searchAnimalRealSFX() {
-    const name = document.getElementById('animalInput').value.trim() || currentAnimalCat;
-    const kw = name.includes('/') ? name.split('/')[1].trim() : name;
+  async function searchAnimalRealSFX() {
+    const raw = document.getElementById('animalInput').value.trim() || currentAnimalCat;
+    const st = document.getElementById('animalStatus');
+    const baseText = raw.includes('/') ? raw.split('/')[1].trim() : raw;
+    st.textContent = '⏳ English keyword bujha hochhe...';
+    const kw = await translateToEnglishKeyword(baseText);
+    st.textContent = `🔎 Search Keyword: "${kw}"`;
     document.getElementById('animalLinks').innerHTML = `
       <div class="result-item">
-        <span>Real copyright-free "${kw}" sound search:</span>
+        <span>Real copyright-free "<strong>${kw}</strong>" sound search:</span>
         <div class="btn-row">
           <a class="btn btn-orange" target="_blank" href="https://pixabay.com/sound-effects/search/${encodeURIComponent(kw)}/">Pixabay</a>
-          <a class="btn btn-preview" target="_blank" href="https://mixkit.co/free-sound-effects/${encodeURIComponent(kw.toLowerCase())}/">Mixkit</a>
+          <a class="btn btn-preview" target="_blank" href="https://mixkit.co/free-sound-effects/search/?q=${encodeURIComponent(kw)}">Mixkit</a>
         </div>
       </div>`;
   }
 
-  // SFX SMART SEARCH (Gemini + Quick Dictionary Fallback)
-  function quickBanglishMap(text) {
-    let out = text.toLowerCase();
-    for (const [k, v] of Object.entries(QUICK_SFX_MAP)) {
-      out = out.replace(new RegExp(`\\b${k}\\b`, 'gi'), v);
-      if (/[^\x00-\x7F]/.test(k)) out = out.replaceAll(k, v);
-    }
-    return out;
-  }
-
-  async function translateToEnglishKeyword(userText) {
-    const mapped = quickBanglishMap(userText);
-    const key = getNextGeminiKey();
-    if (!key) {
-      document.getElementById('sfxSearchStatus').textContent = '⚠️ Gemini key nei—quick dictionary use holo!';
-      return mapped;
-    }
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
-    const prompt = `Translate this Bengali/Hindi/Banglish/Hinglish sound effect search into 1 to 3 simple English keywords ONLY (no quotes, no explanation). Examples: "ghorar sound" -> horse sound, "shiyaler dak" -> fox howl, "brishti porar shobdo" -> rain sound. Input: "${userText}"`;
-    try {
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-      });
-      if (!res.ok) return mapped;
-      const data = await res.json();
-      return (data?.candidates?.[0]?.content?.parts?.[0]?.text || mapped).trim().replace(/['"]/g, '');
-    } catch (e) {
-      return mapped;
-    }
-  }
-
+  // SFX SMART SEARCH
   async function smartSearchSFX() {
     const raw = document.getElementById('sfxQuery').value.trim();
     const st = document.getElementById('sfxSearchStatus');
@@ -893,23 +896,29 @@
     }, 80);
   }
 
-  // FREE IMAGE TAB
+  // FREE IMAGE TAB (Smart Translation enabled)
   function addImgTag(tag) {
     const inp = document.getElementById('imgPrompt');
     inp.value = inp.value ? `${inp.value}, ${tag}` : tag;
   }
-  function createAIImage() {
-    const prompt = document.getElementById('imgPrompt').value.trim();
+  async function createAIImage() {
+    const raw = document.getElementById('imgPrompt').value.trim();
     const st = document.getElementById('imgStatus');
     const box = document.getElementById('imgPreview');
-    if (!prompt) { st.textContent = '⚠️ Age image description likho!'; return; }
-    st.textContent = '⏳ AI image toiri hochhe...';
+    if (!raw) { st.textContent = '⚠️ Age image description likho!'; return; }
+    st.textContent = '⏳ Prompt English-e translate hochhe...';
+    const prompt = await translateToEnglishKeyword(raw);
+    st.textContent = `⏳ "${prompt}" image toiri hochhe...`;
     const seed = Math.floor(Math.random() * 999999);
     const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=576&nologo=true&seed=${seed}`;
     box.innerHTML = `<img src="${url}" alt="AI Generated" onload="document.getElementById('imgStatus').textContent='✅ Image ready! Right-click ba long-press kore save koro.'" onerror="document.getElementById('imgStatus').textContent='❌ Image load hoyni, abar try koro.'" />`;
   }
-  function openPinterest() {
-    const q = document.getElementById('imgPrompt').value.trim() || 'cartoon background png';
+  async function openPinterest() {
+    const raw = document.getElementById('imgPrompt').value.trim() || 'cartoon background png';
+    const st = document.getElementById('imgStatus');
+    st.textContent = '⏳ Pinterest search keyword toiri hochhe...';
+    const q = await translateToEnglishKeyword(raw);
+    st.textContent = `🔎 Pinterest: "${q}"`;
     window.open(`https://www.pinterest.com/search/pins/?q=${encodeURIComponent(q)}`, '_blank');
   }
 
