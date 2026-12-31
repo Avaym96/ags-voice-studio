@@ -913,7 +913,7 @@
     }, 80);
   }
 
-  // FREE IMAGE TAB (Gemini AI-first)
+  // FREE IMAGE TAB (Gemini AI-first + Direct Pinterest redirect)
   function addImgTag(tag) {
     const inp = document.getElementById('imgPrompt');
     inp.value = inp.value ? `${inp.value}, ${tag}` : tag;
@@ -940,7 +940,7 @@
     st.textContent = '⏳ Gemini AI Pinterest keyword toiri korchhe...';
     const { kw: q, err } = await translateToEnglishKeyword(raw);
     st.textContent = err ? err : `🔎 Pinterest: "${q}"`;
-    window.open(`https://www.pinterest.com/search/pins/?q=${encodeURIComponent(q)}`, '_blank');
+    window.location.href = `https://www.pinterest.com/search/pins/?q=${encodeURIComponent(q)}`;
   }
 
   // INIT
