@@ -280,7 +280,7 @@
 
     <div class="field" style="margin-top:10px;">
       <label>Animal/Bird/Keet naam likho ba uporer chip select koro:</label>
-      <input id="animalInput" type="text" placeholder="যেমন: bhoter dak, hathir dak, kheksial sound" />
+      <input id="animalInput" type="text" placeholder="যেমন: singher dak, bhoter dak, hathir dak" />
     </div>
 
     <div style="margin-top:12px;">
@@ -307,7 +307,7 @@
   <div class="box-panel">
     <h2 style="margin-bottom:8px;">🔎 Option A: Pixabay Smart Search (Copyright-Free Real Sound)</h2>
     <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
-      বাংলা, হিন্দি বা হিংলিশে যা ইচ্ছা লেখো (যেমন: "bhoter dak", "hathir dak", "বৃষ্টির শব্দ")—Gemini AI বুঝে ইংরেজি কীওয়ার্ড বানিয়ে কপিরাইট-ফ্রি সাউন্ড খুঁজে দেবে।
+      বাংলা, হিন্দি বা হিংলিশে যা ইচ্ছা লেখো (যেমন: "bhoter dak", "singher dak", "বৃষ্টির শব্দ")—Gemini AI বুঝে ইংরেজি কীওয়ার্ড বানিয়ে কপিরাইট-ফ্রি সাউন্ড খুঁজে দেবে।
     </p>
     <div class="field">
       <input id="sfxQuery" type="text" placeholder="উদাহরণ: bhoter dak, brishti porar shobdo..." />
@@ -421,7 +421,7 @@
   let audioCache = {};
   let currentAnimalCat = 'animals';
   let currentAnimalMood = 'Normal';
-  let cachedTextModel = null;
+  let cachedTextModels = [];
 
   const CHARACTERS = [
     // Narration (6)
@@ -494,7 +494,7 @@
     document.getElementById('geminiKeys').value = g;
     localStorage.setItem('ags_gemini_keys', g);
     localStorage.setItem('ags_pixabay_key', p);
-    cachedTextModel = null;
+    cachedTextModels = [];
     document.getElementById('keyStatus').textContent = '✅ API Keys browser-e save hoye geche!';
   }
 
@@ -719,8 +719,8 @@
     }
   }
 
-  // GEMINI AI-FIRST TRANSLATION (Auto-Detect Working Model + 6s Timeout)
-  async function fetchWithTimeout(url, options = {}, ms = 6000) {
+  // GEMINI AI-FIRST TRANSLATION (Multi-Model Fallback + 5s Timeout)
+  async function fetchWithTimeout(url, options = {}, ms = 5000) {
     const controller = new AbortController();
     const id = setTimeout(() => controller.abort(), ms);
     try {
@@ -730,8 +730,8 @@
     }
   }
 
-  async function getWorkingTextModel(key) {
-    if (cachedTextModel) return cachedTextModel;
+  async function getWorkingTextModels(key) {
+    if (cachedTextModels.length > 0) return cachedTextModels;
     const res = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`, {}, 6000);
     if (!res.ok) throw new Error(`Models list error (${res.status})`);
     const data = await res.json();
@@ -739,10 +739,10 @@
       (m.supportedGenerationMethods || []).includes('generateContent') &&
       !/tts|embedding|imagen|veo|audio/i.test(m.name)
     );
-    const preferred = list.find(m => /flash/i.test(m.name)) || list[0];
-    if (!preferred) throw new Error('Tomar API key-te kono text model pawa jayni.');
-    cachedTextModel = preferred.name.replace(/^models\//, '');
-    return cachedTextModel;
+    list.sort((a, b) => (/flash/i.test(b.name) ? 1 : 0) - (/flash/i.test(a.name) ? 1 : 0));
+    cachedTextModels = list.map(m => m.name.replace(/^models\//, ''));
+    if (!cachedTextModels.length) throw new Error('Tomar API key-te kono text model pawa jayni.');
+    return cachedTextModels;
   }
 
   async function translateToEnglishKeyword(userText) {
@@ -750,24 +750,36 @@
     if (!key) {
       return { kw: userText, err: '⚠️ Gemini API Key save kora nei! Uporer box-e valid AIzaSy... key diye Save Keys click koro.' };
     }
-    const prompt = `Translate this Bengali/Hindi/Banglish/Hinglish search request into 1 to 3 simple English keywords ONLY (no quotes, no explanation). Examples: "bhoter dak" -> ghost sound, "hanur dak" -> monkey sound, "hathir dak" -> elephant sound, "kheksial" -> fox. Input: "${userText}"`;
+    const prompt = `Translate this Bengali/Hindi/Banglish/Hinglish search request into 1 to 3 simple English keywords ONLY (no quotes, no explanation). Examples: "bhoter dak" -> ghost sound, "singher dak" -> lion roar, "hathir dak" -> elephant sound, "kheksial" -> fox. Input: "${userText}"`;
     try {
-      const model = await getWorkingTextModel(key);
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
-      const res = await fetchWithTimeout(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-      }, 6000);
-      if (!res.ok) {
-        return { kw: userText, err: `❌ Gemini Error (${res.status} - ${model}): Key check koro.` };
+      const models = await getWorkingTextModels(key);
+      let lastErr = '';
+      for (const model of models.slice(0, 4)) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+        try {
+          const res = await fetchWithTimeout(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          }, 5000);
+          if (!res.ok) {
+            if (res.status === 503) lastErr = `503 (${model} server busy)`;
+            else if (res.status === 429) lastErr = `429 (${model} limit shesh)`;
+            else if (res.status === 404) lastErr = `404 (${model} nei)`;
+            else return { kw: userText, err: `❌ Gemini Error (${res.status} - ${model}): Key check koro.` };
+            continue;
+          }
+          const data = await res.json();
+          const out = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim().replace(/['"]/g, '');
+          if (out) return { kw: out, err: null };
+        } catch (innerErr) {
+          lastErr = `Timeout (${model})`;
+          continue;
+        }
       }
-      const data = await res.json();
-      const out = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim().replace(/['"]/g, '');
-      if (!out) return { kw: userText, err: '⚠️ Gemini kono keyword ferot dayni.' };
-      return { kw: out, err: null };
+      return { kw: userText, err: `⚠️ Server busy / timeout (${lastErr}). 2 second por abar try koro.` };
     } catch (e) {
-      return { kw: userText, err: `⚠️ Timeout/Network error: ${e.message}` };
+      return { kw: userText, err: `⚠️ Error: ${e.message}` };
     }
   }
 
