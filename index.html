@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AGS Voice Studio - 2D Cartoon TTS (MP3)</title>
-  <!-- Fast Browser MP3 Encoder -->
   <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
   <style>
     :root {
@@ -25,7 +24,6 @@
     }
     .container { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
 
-    /* Header & Language Slide Toggle */
     .header {
       background: rgba(19, 28, 49, 0.9); border: 1px solid var(--card-border);
       border-radius: 18px; padding: 18px 22px; display: flex; flex-wrap: wrap;
@@ -35,7 +33,6 @@
     .brand h1 { margin: 0; font-size: 1.45rem; background: linear-gradient(90deg, #38bdf8, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .brand p { margin: 3px 0 0; font-size: 0.85rem; color: var(--muted); }
 
-    /* Slide Switch (Bengali <-> Hindi) */
     .lang-switch-wrap { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.92rem; }
     .lang-label { color: var(--muted); transition: 0.25s; }
     .lang-label.active { color: #fff; text-shadow: 0 0 10px rgba(56,189,248,0.7); }
@@ -54,7 +51,6 @@
     input:checked + .slider { background: linear-gradient(90deg, #f97316, #ec4899); }
     input:checked + .slider::before { transform: translateX(32px); }
 
-    /* API Keys Panel */
     .api-card {
       background: var(--card); border: 1px solid var(--card-border);
       border-radius: 16px; padding: 16px 20px;
@@ -72,17 +68,18 @@
       background: rgba(56,189,248,0.15); color: var(--accent); font-weight: 600;
     }
 
-    /* Section Title */
+    .model-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+    .model-row label { margin: 0; font-size: 0.82rem; color: var(--muted); }
+    .model-row select { width: auto; min-width: 240px; padding: 6px 10px; font-size: 0.85rem; }
+
     .section-title {
       font-size: 1.05rem; font-weight: 700; color: #e2e8f0;
       margin: 6px 0 -8px; display: flex; align-items: center; gap: 8px;
     }
 
-    /* Grid for 2 Side-by-Side Cards */
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
     @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
 
-    /* Character Card */
     .char-card {
       background: var(--card); border: 1px solid var(--card-border);
       border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
@@ -105,12 +102,10 @@
     .char-meta h3 { margin: 0; font-size: 1.05rem; color: #f8fafc; }
     .char-meta span { font-size: 0.8rem; color: var(--muted); }
 
-    /* Age Selector */
     .age-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .age-row label { font-size: 0.84rem; color: #cbd5e1; font-weight: 600; white-space: nowrap; }
     .age-row select { width: 130px; padding: 6px 10px; font-weight: 600; }
 
-    /* Stylish Buttons */
     .btn {
       border: none; border-radius: 10px; padding: 11px 16px;
       font-size: 0.92rem; font-weight: 700; cursor: pointer;
@@ -125,6 +120,11 @@
       border: 1px solid #64748b;
     }
     .btn-save:hover { box-shadow: 0 4px 12px rgba(100,116,139,0.4); }
+    .btn-need {
+      background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff;
+      box-shadow: 0 4px 14px rgba(245,158,11,0.35);
+    }
+    .btn-need:hover { box-shadow: 0 6px 18px rgba(234,88,12,0.55); }
     .btn-gen {
       background: linear-gradient(135deg, #0ea5e9, #7c3aed); color: #fff; flex: 1;
       box-shadow: 0 4px 14px rgba(14,165,233,0.35);
@@ -137,7 +137,53 @@
     .btn-dl:hover { box-shadow: 0 6px 18px rgba(16,185,129,0.55); }
     .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
 
-    /* Glowing Processing Bar */
+    /* Glowing "Here your API key" button */
+    .btn-glow-api {
+      width: 100%; padding: 14px 20px; border-radius: 12px;
+      background: linear-gradient(90deg, #06b6d4, #8b5cf6, #ec4899);
+      background-size: 200% auto; color: #fff; font-size: 1.05rem; font-weight: 800;
+      text-align: center; text-decoration: none; display: inline-flex;
+      align-items: center; justify-content: center; gap: 8px;
+      animation: glowPulse 1.8s infinite alternate ease-in-out, bgMove 3s linear infinite;
+    }
+    @keyframes glowPulse {
+      from { box-shadow: 0 0 12px rgba(6,182,212,0.6), 0 0 24px rgba(139,92,246,0.4); transform: scale(1); }
+      to { box-shadow: 0 0 22px rgba(236,72,153,0.85), 0 0 40px rgba(6,182,212,0.75); transform: scale(1.02); }
+    }
+    @keyframes bgMove {
+      to { background-position: 200% center; }
+    }
+
+    /* Modal Guide */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 999;
+      background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(6px);
+      padding: 16px; overflow-y: auto; align-items: flex-start; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--card-border);
+      border-radius: 18px; width: 100%; max-width: 560px; padding: 20px;
+      margin: 20px auto; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--card-border); padding-bottom: 12px; }
+    .modal-head h2 { margin: 0; font-size: 1.2rem; color: var(--accent); }
+    .close-btn {
+      background: #1e293b; color: #f8fafc; border: 1px solid #475569;
+      border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: 700;
+    }
+    .step-item {
+      background: #0b1120; border: 1px solid #1e293b; border-radius: 12px;
+      padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .step-item h4 { margin: 0; color: #facc15; font-size: 0.95rem; }
+    .step-item p { margin: 0; color: #cbd5e1; font-size: 0.88rem; line-height: 1.45; }
+    .step-item img {
+      width: 100%; max-height: 420px; object-fit: contain;
+      border-radius: 8px; border: 1px solid #334155; background: #020617;
+    }
+
     .progress-wrap {
       display: none; width: 100%; height: 6px; background: #0b1120;
       border-radius: 99px; overflow: hidden; border: 1px solid #1e293b;
@@ -161,11 +207,10 @@
 </head>
 <body>
   <div class="container">
-    <!-- Top Header & Language Slide Toggle -->
     <div class="header">
       <div class="brand">
         <h1>🎙️ AGS Voice Studio</h1>
-        <p>2D Cartoon Character TTS • Instant MP3 Download</p>
+        <p>2D Cartoon Character TTS • Auto Model Fallback • MP3 Download</p>
       </div>
       <div class="lang-switch-wrap">
         <span id="lblBn" class="lang-label active">বাংলা</span>
@@ -177,32 +222,85 @@
       </div>
     </div>
 
-    <!-- API Keys Rotation -->
     <div class="api-card">
-      <label for="apiKeys">🔑 Gemini API Keys (প্রতি লাইনে একটি করে ৩–৪টি key পেস্ট করো — শুধু তোমার ব্রাউজারেই সেভ থাকবে)</label>
+      <label for="apiKeys">🔑 Gemini API Keys (প্রতি লাইনে ১টি করে ৩–৪টি key পেস্ট করো — শুধু তোমার ব্রাউজারেই সেভ থাকবে)</label>
       <textarea id="apiKeys" rows="3" placeholder="AIzaSy...&#10;AIzaSy...&#10;AIzaSy..."></textarea>
       <div class="api-actions">
         <button class="btn btn-save" onclick="saveKeys()">💾 Save Keys</button>
+        <button class="btn btn-need" onclick="openGuide()">❓ Need API?</button>
         <span id="keyBadge" class="badge">0 keys saved</span>
         <span id="apiStatus" class="status"></span>
       </div>
+      <div class="model-row">
+        <label for="modelSelect">🤖 Model:</label>
+        <select id="modelSelect">
+          <option value="auto" selected>Auto Fallback (Flash → Pro)</option>
+          <option value="gemini-2.5-flash-preview-tts">gemini-2.5-flash-preview-tts</option>
+          <option value="gemini-2.5-pro-preview-tts">gemini-2.5-pro-preview-tts</option>
+        </select>
+      </div>
     </div>
 
-    <!-- Section 1: 19 Year Girl & Boy -->
     <div class="section-title">🧑 ১৯ বছরের ছেলে-মেয়ে (Young Adults)</div>
     <div class="grid-2" id="secYouth"></div>
 
-    <!-- Section 2: Kids (1-18 years, default 6) -->
     <div class="section-title">🧒 ছোট বাচ্চা (বয়স ১–১৮ বছর, ডিফল্ট ৬ বছর)</div>
     <div class="grid-2" id="secKids"></div>
 
-    <!-- Section 3: Elderly Grandmother & Grandfather -->
     <div class="section-title">👵👴 বুড়ি (দিদিমা) ও বুড়ো (দাদু)</div>
     <div class="grid-2" id="secElderly"></div>
   </div>
 
+  <!-- Step-by-Step API Key Guide Modal -->
+  <div id="apiGuideModal" class="modal-overlay" onclick="if(event.target===this) closeGuide()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>🔑 কীভাবে Free API Key নেবে?</h2>
+        <button class="close-btn" onclick="closeGuide()">✖ বন্ধ করো</button>
+      </div>
+
+      <div class="step-item">
+        <h4>ধাপ ১: "Create API key" বাটনে ক্লিক করো</h4>
+        <p>Google AI Studio খুলে ওপরের ডানদিকে থাকা <b>Create API key</b> বাটনে ক্লিক করো।</p>
+        <img src="1000159345.jpg" alt="Step 1">
+      </div>
+
+      <div class="step-item">
+        <h4>ধাপ ২: আবার "Create key" বাটনে ক্লিক করো</h4>
+        <p>নতুন পপ-আপ বক্স খুললে নিচের ডানদিকের <b>Create key</b> বাটনে ক্লিক করো।</p>
+        <img src="1000159346.jpg" alt="Step 2">
+      </div>
+
+      <div class="step-item">
+        <h4>ধাপ ৩: ২–৩ সেকেন্ড অপেক্ষা করো</h4>
+        <p>তোমার নতুন API key তৈরি হচ্ছে—একটু লোডিং শেষ হওয়া পর্যন্ত অপেক্ষা করো।</p>
+        <img src="1000159343.jpg" alt="Step 3">
+      </div>
+
+      <div class="step-item">
+        <h4>ধাপ ৪: API Key কপি করো</h4>
+        <p><b>API Key</b>-এর ডানপাশে থাকা ছোট <b>Copy আইকনে</b> ক্লিক করে key-টা কপি করে নাও।</p>
+        <img src="1000159347.jpg" alt="Step 4">
+      </div>
+
+      <div class="step-item">
+        <h4>ধাপ ৫: ওয়েবসাইটে পেস্ট করে সেভ করো</h4>
+        <p>আমাদের ওয়েবসাইটের API Key বক্সে কপি করা key-টা পেস্ট করে <b>Save Keys</b> বাটনে ক্লিক করো। ব্যস, রেডি!</p>
+        <img src="1000159349.jpg" alt="Step 5">
+      </div>
+
+      <a class="btn-glow-api" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">
+        ✨ Here your API key
+      </a>
+    </div>
+  </div>
+
   <script>
-    // 2D Cartoon SVG Avatars
+    const MODELS = [
+      'gemini-2.5-flash-preview-tts',
+      'gemini-2.5-pro-preview-tts'
+    ];
+
     const AVATARS = {
       girl19: `<svg class="avatar-svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#312e81"/><path d="M22 52 C20 20, 80 20, 78 52 L82 78 C68 72, 32 72, 18 78 Z" fill="#1e1b4b"/><circle cx="50" cy="48" r="24" fill="#fde68a"/><path d="M26 42 Q50 18 74 42 Q58 30 26 42Z" fill="#1e1b4b"/><circle cx="42" cy="47" r="3.2" fill="#0f172a"/><circle cx="58" cy="47" r="3.2" fill="#0f172a"/><path d="M43 58 Q50 64 57 58" stroke="#be123c" stroke-width="2.8" fill="none" stroke-linecap="round"/><circle cx="35" cy="53" r="3.5" fill="#fca5a5" opacity="0.6"/><circle cx="65" cy="53" r="3.5" fill="#fca5a5" opacity="0.6"/></svg>`,
       boy19:  `<svg class="avatar-svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#0c4a6e"/><circle cx="50" cy="50" r="24" fill="#fcd34d"/><path d="M26 42 Q32 18 52 20 Q74 20 74 42 Q58 26 26 42Z" fill="#0f172a"/><circle cx="42" cy="49" r="3.2" fill="#0f172a"/><circle cx="58" cy="49" r="3.2" fill="#0f172a"/><path d="M43 61 Q50 66 57 61" stroke="#7c2d12" stroke-width="2.8" fill="none" stroke-linecap="round"/></svg>`,
@@ -223,6 +321,13 @@
 
     let currentLang = 'Bengali';
     let currentKeyIndex = 0;
+
+    function openGuide() {
+      document.getElementById('apiGuideModal').classList.add('open');
+    }
+    function closeGuide() {
+      document.getElementById('apiGuideModal').classList.remove('open');
+    }
 
     function buildAgeOptions() {
       let html = '';
@@ -287,10 +392,9 @@
     }
 
     function getKidParams(age, gender) {
-      // Smooth pitch/speed scaling from age 1 (highest/cutest) to 18 (young adult)
-      const factor = (18 - age) / 17; // 1.0 at age 1, 0.0 at age 18
+      const factor = (18 - age) / 17;
       const basePitch = gender === 'girl' ? 1.05 : 1.00;
-      const pitch = basePitch + factor * 0.42; // up to ~1.47 for toddlers
+      const pitch = basePitch + factor * 0.42;
       const speed = 0.96 + (age < 6 ? 0.08 : age < 12 ? 0.04 : 0.0);
       const style = gender === 'girl'
         ? `Speak like a cute ${age}-year-old little girl.`
@@ -341,7 +445,7 @@
       const statusEl = document.getElementById(`status-${charId}`);
       if (keys.length === 0) {
         statusEl.className = 'status err';
-        statusEl.textContent = 'আগে ওপরে অন্তত ১টি Gemini API Key দাও!';
+        statusEl.textContent = 'আগে ওপরে অন্তত ১টি Gemini API Key দাও! (Need API? বাটনে ক্লিক করো)';
         return;
       }
       const text = document.getElementById(`text-${charId}`).value.trim();
@@ -362,6 +466,9 @@
         fileTag = `${charId}-${age}y`;
       }
 
+      const selectedMode = document.getElementById('modelSelect').value;
+      const modelsToTry = selectedMode === 'auto' ? MODELS : [selectedMode];
+
       const card = document.getElementById(`card-${charId}`);
       const btn = document.getElementById(`btn-${charId}`);
       const dl = document.getElementById(`dl-${charId}`);
@@ -371,60 +478,63 @@
       btn.disabled = true;
       dl.style.display = 'none';
       audio.style.display = 'none';
-      statusEl.className = 'status';
-      statusEl.textContent = `ভয়েস তৈরি হচ্ছে (${currentLang})...`;
 
       let lastErr = null;
-      for (let attempt = 0; attempt < keys.length; attempt++) {
-        const keyIdx = (currentKeyIndex + attempt) % keys.length;
-        const apiKey = keys[keyIdx];
-        try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: `${style} Speak naturally in ${currentLang}.\nSay: ${text}` }] }],
-              generationConfig: {
-                responseModalities: ['AUDIO'],
-                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: c.voice } } }
-              }
-            })
-          });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+      for (const modelName of modelsToTry) {
+        for (let attempt = 0; attempt < keys.length; attempt++) {
+          const keyIdx = (currentKeyIndex + attempt) % keys.length;
+          const apiKey = keys[keyIdx];
+          statusEl.className = 'status';
+          statusEl.textContent = `ভয়েস তৈরি হচ্ছে: ${modelName} (Key #${keyIdx + 1})...`;
 
-          const b64 = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-          if (!b64) throw new Error('অডিও পাওয়া যায়নি।');
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: `${style} Speak naturally in ${currentLang}.\nSay: ${text}` }] }],
+                generationConfig: {
+                  responseModalities: ['AUDIO'],
+                  speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: c.voice } } }
+                }
+              })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
 
-          const f32 = pcmBase64ToFloat32(b64);
-          const int16 = resampleToInt16(f32, pitch, speed);
-          const mp3Blob = encodeMP3(int16, 24000);
-          const urlObj = URL.createObjectURL(mp3Blob);
+            const b64 = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+            if (!b64) throw new Error('অডিও পাওয়া যায়নি।');
 
-          audio.src = urlObj;
-          audio.style.display = 'block';
-          audio.play().catch(() => {});
+            const f32 = pcmBase64ToFloat32(b64);
+            const int16 = resampleToInt16(f32, pitch, speed);
+            const mp3Blob = encodeMP3(int16, 24000);
+            const urlObj = URL.createObjectURL(mp3Blob);
 
-          dl.href = urlObj;
-          dl.download = `ags-${fileTag}-${currentLang.toLowerCase()}.mp3`;
-          dl.style.display = 'inline-flex';
+            audio.src = urlObj;
+            audio.style.display = 'block';
+            audio.play().catch(() => {});
 
-          currentKeyIndex = (keyIdx + 1) % keys.length;
-          statusEl.className = 'status ok';
-          statusEl.textContent = `✓ রেডি! (Key #${keyIdx + 1} দিয়ে MP3 তৈরি হয়েছে)`;
-          card.classList.remove('loading');
-          btn.disabled = false;
-          return;
-        } catch (err) {
-          lastErr = err;
+            dl.href = urlObj;
+            dl.download = `ags-${fileTag}-${currentLang.toLowerCase()}.mp3`;
+            dl.style.display = 'inline-flex';
+
+            currentKeyIndex = (keyIdx + 1) % keys.length;
+            statusEl.className = 'status ok';
+            statusEl.textContent = `✓ রেডি! (${modelName} | Key #${keyIdx + 1})`;
+            card.classList.remove('loading');
+            btn.disabled = false;
+            return;
+          } catch (err) {
+            lastErr = err;
+          }
         }
       }
 
       card.classList.remove('loading');
       btn.disabled = false;
       statusEl.className = 'status err';
-      statusEl.textContent = `সমস্যা হয়েছে: ${lastErr?.message || 'Unknown error'}`;
+      statusEl.textContent = `সব মডেল/কী ব্যস্ত আছে: ${lastErr?.message || 'Unknown error'}`;
     }
 
     (function init() {
