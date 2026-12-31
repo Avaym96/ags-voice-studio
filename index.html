@@ -262,7 +262,7 @@
   <h2 class="section-title">🧒 ছোট বাচ্চা (Kids, বয়স ১–১৮ — ৩ মেয়ে + ৩ ছেলে)</h2>
   <div id="secKids" class="cards-grid"></div>
 
-  <h2 class="section-title">👵👴 দাদি (1.3x) ও দাদু (1.5x Clear Non-Nasal)</h2>
+  <h2 class="section-title">👵👴 দাদি (Normal 1.0x) ও দাদু (Improved Natural 1.0x)</h2>
   <div id="secElderly" class="cards-grid"></div>
 </section>
 
@@ -307,10 +307,10 @@
   <div class="box-panel">
     <h2 style="margin-bottom:8px;">🔎 Option A: Pixabay Smart Search (Copyright-Free Real Sound)</h2>
     <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
-      বাংলা, হিন্দি বা হিংলিশে যা ইচ্ছা লেখো (যেমন: "বৃষ্টির শব্দ", "রাতের জঙ্গলের আওয়াজ", "দরজা খোলার শব্দ")—Gemini বুঝে ইংরেজি কীওয়ার্ড বানিয়ে কপিরাইট-ফ্রি সাউন্ড খুঁজে দেবে।
+      বাংলা, হিন্দি বা হিংলিশে যা ইচ্ছা লেখো (যেমন: "ghorar sound", "বৃষ্টির শব্দ", "রাতের জঙ্গলের আওয়াজ")—Gemini বুঝে ইংরেজি কীওয়ার্ড বানিয়ে কপিরাইট-ফ্রি সাউন্ড খুঁজে দেবে।
     </p>
     <div class="field">
-      <input id="sfxQuery" type="text" placeholder="উদাহরণ: brishti porar shobdo ba raater hawa..." />
+      <input id="sfxQuery" type="text" placeholder="উদাহরণ: ghorar sound, brishti porar shobdo..." />
     </div>
     <div class="btn-row" style="margin-top:10px;">
       <button class="btn btn-preview" onclick="smartSearchSFX()">✨ Smart Search SFX</button>
@@ -380,7 +380,7 @@
 
 <!-- API GUIDE MODAL -->
 <div id="apiGuideModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:9999; overflow:auto; padding:20px;">
-  <div style="max-width:720px; margin:0 auto; background:#1e293b; border:1px solid #334155; border-radius:14px; padding:18px;">
+  <div style="max-width:960px; margin:0 auto; background:#1e293b; border:1px solid #334155; border-radius:14px; padding:18px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
       <h2 style="color:#38bdf8;">❓ Gemini API Key kibhabe banabe?</h2>
       <button class="btn btn-gray" style="flex:0;" onclick="closeApiGuide()">✖ Close</button>
@@ -390,28 +390,31 @@
       2. <strong>Create API key</strong> click kore <code>AIzaSy...</code> key-ta copy koro.<br>
       3. Uporer <strong>Gemini API Keys</strong> box-e paste kore <strong>Save Keys</strong> click koro.
     </p>
-   <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-top:10px;">
-      <a href="%E2%80%8B1000159343.jpeg" target="_blank" style="text-align:center; text-decoration:none; color:#94a3b8; font-size:0.8rem;">
-        <img src="%E2%80%8B1000159343.jpeg" alt="Step 1" style="width:100%; max-height:360px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a;">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-top:10px;">
+      <a href="%E2%80%8B1000159345.jpeg" target="_blank" style="text-align:center; text-decoration:none; color:#94a3b8; font-size:0.8rem;">
+        <img src="%E2%80%8B1000159345.jpeg" alt="Step 1" style="width:100%; max-height:340px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a;">
         <div style="margin-top:4px;">Step 1</div>
       </a>
-      <a href="%E2%80%8B1000159345.jpeg" target="_blank" style="text-align:center; text-decoration:none; color:#94a3b8; font-size:0.8rem;">
-        <img src="%E2%80%8B1000159345.jpeg" alt="Step 2" style="width:100%; max-height:360px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a;">
+      <a href="%E2%80%8B1000159346.jpeg" target="_blank" style="text-align:center; text-decoration:none; color:#94a3b8; font-size:0.8rem;">
+        <img src="%E2%80%8B1000159346.jpeg" alt="Step 2" style="width:100%; max-height:340px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a;">
         <div style="margin-top:4px;">Step 2</div>
       </a>
-      <a href="%E2%80%8B1000159346.jpeg" target="_blank" style="text-align:center; text-decoration:none; color:#94a3b8; font-size:0.8rem;">
-        <img src="%E2%80%8B1000159346.jpeg" alt="Step 3" style="width:100%; max-height:360px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a;">
+      <a href="%E2%80%8B1000159343.jpeg" target="_blank" style="text-align:center; text-decoration:none; color:#94a3b8; font-size:0.8rem;">
+        <img src="%E2%80%8B1000159343.jpeg" alt="Step 3" style="width:100%; max-height:340px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a;">
         <div style="margin-top:4px;">Step 3</div>
       </a>
       <a href="%E2%80%8B1000159347.jpeg" target="_blank" style="text-align:center; text-decoration:none; color:#94a3b8; font-size:0.8rem;">
-        <img src="%E2%80%8B1000159347.jpeg" alt="Step 4" style="width:100%; max-height:360px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a;">
+        <img src="%E2%80%8B1000159347.jpeg" alt="Step 4" style="width:100%; max-height:340px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a;">
         <div style="margin-top:4px;">Step 4</div>
       </a>
       <a href="%E2%80%8B1000159349.jpeg" target="_blank" style="text-align:center; text-decoration:none; color:#94a3b8; font-size:0.8rem;">
-        <img src="%E2%80%8B1000159349.jpeg" alt="Step 5" style="width:100%; max-height:360px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a;">
+        <img src="%E2%80%8B1000159349.jpeg" alt="Step 5" style="width:100%; max-height:340px; object-fit:contain; border-radius:8px; border:1px solid #334155; background:#0f172a;">
         <div style="margin-top:4px;">Step 5</div>
       </a>
     </div>
+  </div>
+</div>
+
 <script>
   let currentLang = 'bn';
   let keyIndex = 0;
@@ -444,19 +447,39 @@
     { id: 'k_m2', section: 'secKids', name: 'Kid Boy 2', sub: 'Innocent', isKid: true, voice: 'Zephyr', speed: 1.08, style: 'Speak innocently and clearly like a young boy.' },
     { id: 'k_m3', section: 'secKids', name: 'Kid Boy 3', sub: 'Smart Kid', isKid: true, voice: 'Enceladus', speed: 1.08, style: 'Speak clearly and curiously like a smart young boy.' },
 
-    // Elderly Dadi (3 @ 1.3x) & Dadu (3 @ 1.5x non-nasal)
-    { id: 'buri1', section: 'secElderly', name: 'Dadi Character 1', sub: 'Soft & Warm (1.3x)', voice: 'Leda', speed: 1.3, style: 'Speak warmly like a gentle grandmother. Open, natural, clear voice, not nasal.' },
-    { id: 'buri2', section: 'secElderly', name: 'Dadi Character 2', sub: 'Storyteller (1.3x)', voice: 'Aoede', speed: 1.3, style: 'Speak clearly like an older woman telling a village story. Natural open tone, not muffled.' },
-    { id: 'buri3', section: 'secElderly', name: 'Dadi Character 3', sub: 'Strict / Feisty (1.3x)', voice: 'Kore', speed: 1.3, style: 'Speak firmly and sharply like a feisty older village woman. Very clear pronunciation.' },
-    { id: 'buro1', section: 'secElderly', name: 'Dadu Character 1', sub: 'Clear & Wise (1.5x)', voice: 'Orus', speed: 1.5, style: 'Speak clearly with a natural, open, chest-resonant voice like a warm 70-year-old grandfather. Do NOT sound nasal or muffled.' },
-    { id: 'buro2', section: 'secElderly', name: 'Dadu Character 2', sub: 'Friendly Elder (1.5x)', voice: 'Fenrir', speed: 1.5, style: 'Speak crisply and warmly like a friendly elderly man chatting naturally. Zero nasal tone.' },
-    { id: 'buro3', section: 'secElderly', name: 'Dadu Character 3', sub: 'Village Head (1.5x)', voice: 'Enceladus', speed: 1.5, style: 'Speak clearly and confidently like a respected senior village elder. Open, natural, non-nasal voice.' }
+    // Elderly Dadi (Normal 1.0x) & Dadu (Improved Natural 1.0x)
+    { id: 'buri1', section: 'secElderly', name: 'Dadi Character 1', sub: 'Normal Warm', voice: 'Leda', speed: 1.0, style: 'Speak warmly and naturally like a kind grandmother.' },
+    { id: 'buri2', section: 'secElderly', name: 'Dadi Character 2', sub: 'Normal Storyteller', voice: 'Aoede', speed: 1.0, style: 'Speak clearly and naturally like an elderly woman telling a story.' },
+    { id: 'buri3', section: 'secElderly', name: 'Dadi Character 3', sub: 'Normal Calm', voice: 'Kore', speed: 1.0, style: 'Speak calmly and clearly like an older village woman.' },
+    { id: 'buro1', section: 'secElderly', name: 'Dadu Character 1', sub: 'Clear Natural', voice: 'Orus', speed: 1.0, style: 'Speak clearly with a warm, natural, steady elderly grandfather voice.' },
+    { id: 'buro2', section: 'secElderly', name: 'Dadu Character 2', sub: 'Friendly Elder', voice: 'Fenrir', speed: 1.0, style: 'Speak warmly and naturally like a friendly older man.' },
+    { id: 'buro3', section: 'secElderly', name: 'Dadu Character 3', sub: 'Calm Wise', voice: 'Enceladus', speed: 1.0, style: 'Speak calmly, clearly and respectfully like a wise older man.' }
   ];
 
   const ANIMAL_CHIPS = {
     animals: ['কুকুর / Dog', 'বিড়াল / Cat', 'সিংহ / Lion', 'বাঘ / Tiger', 'গরু / Cow', 'ছাগল / Goat', 'হাতি / Elephant', 'ঘোড়া / Horse', 'বাঁদর / Monkey'],
     birds: ['কাক / Crow', 'কোকিল / Cuckoo', 'টিয়া / Parrot', 'মোরগ / Rooster', 'হাঁস / Duck', 'চড়ুই / Sparrow', 'পেঁচা / Owl', 'ময়ূর / Peacock'],
     keet: ['ঝিঁঝিঁ পোকা / Cricket', 'মশা / Mosquito', 'মৌমাছি / Bee', 'ফড়িং / Grasshopper', 'মাছি / Fly']
+  };
+
+  const QUICK_SFX_MAP = {
+    ghora: 'horse', ghorar: 'horse', ghoda: 'horse', 'ঘোড়া': 'horse', 'ঘোড়ার': 'horse', 'घोड़ा': 'horse',
+    kukur: 'dog', kukurer: 'dog', kutta: 'dog', 'কুকুর': 'dog', 'कुत्ता': 'dog',
+    biral: 'cat', biraler: 'cat', billi: 'cat', 'বিড়াল': 'cat', 'बिल्ली': 'cat',
+    bagh: 'tiger', bagher: 'tiger', 'বাঘ': 'tiger', 'बाघ': 'tiger',
+    singho: 'lion', sher: 'lion', 'সিংহ': 'lion', 'शेर': 'lion',
+    hati: 'elephant', 'হাতি': 'elephant', 'हाथी': 'elephant',
+    goru: 'cow', gaay: 'cow', 'গরু': 'cow', 'गाय': 'cow',
+    chhagol: 'goat', bakri: 'goat', 'ছাগল': 'goat',
+    kak: 'crow', kauwa: 'crow', 'কাক': 'crow',
+    pakhi: 'bird', chidiya: 'bird', 'পাখি': 'bird',
+    brishti: 'rain', barish: 'rain', 'বৃষ্টি': 'rain', 'बारिश': 'rain',
+    hawa: 'wind', batas: 'wind', 'হাওয়া': 'wind', 'বাতাস': 'wind',
+    baj: 'thunder', bijli: 'thunder', 'বাজ': 'thunder',
+    dorja: 'door', darwaza: 'door', 'দরজা': 'door',
+    jhijhi: 'crickets', 'ঝিঁঝিঁ': 'crickets',
+    jangal: 'forest', bon: 'forest', 'জঙ্গল': 'forest',
+    nodi: 'river', jol: 'water', pani: 'water', 'নদী': 'river', 'জল': 'water'
   };
 
   function openApiGuide() {
@@ -762,20 +785,37 @@
       </div>`;
   }
 
-  // SFX SMART SEARCH
+  // SFX SMART SEARCH (Gemini + Quick Dictionary Fallback)
+  function quickBanglishMap(text) {
+    let out = text.toLowerCase();
+    for (const [k, v] of Object.entries(QUICK_SFX_MAP)) {
+      out = out.replace(new RegExp(`\\b${k}\\b`, 'gi'), v);
+      if (/[^\x00-\x7F]/.test(k)) out = out.replaceAll(k, v);
+    }
+    return out;
+  }
+
   async function translateToEnglishKeyword(userText) {
+    const mapped = quickBanglishMap(userText);
     const key = getNextGeminiKey();
-    if (!key) return userText;
+    if (!key) {
+      document.getElementById('sfxSearchStatus').textContent = '⚠️ Gemini key nei—quick dictionary use holo!';
+      return mapped;
+    }
     const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: `Convert this sound effect request into 1 to 3 simple English search keywords only (no explanation): "${userText}"` }] }]
-      })
-    });
-    const data = await res.json();
-    return (data?.candidates?.[0]?.content?.parts?.[0]?.text || userText).trim().replace(/['"]/g, '');
+    const prompt = `Translate this Bengali/Hindi/Banglish/Hinglish sound effect search into 1 to 3 simple English keywords ONLY (no quotes, no explanation). Examples: "ghorar sound" -> horse sound, "shiyaler dak" -> fox howl, "brishti porar shobdo" -> rain sound. Input: "${userText}"`;
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      if (!res.ok) return mapped;
+      const data = await res.json();
+      return (data?.candidates?.[0]?.content?.parts?.[0]?.text || mapped).trim().replace(/['"]/g, '');
+    } catch (e) {
+      return mapped;
+    }
   }
 
   async function smartSearchSFX() {
