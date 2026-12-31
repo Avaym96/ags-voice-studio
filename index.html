@@ -3,550 +3,835 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AGS Voice Studio - 2D Cartoon TTS (MP3)</title>
-  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+  <title>AGS Studio - All-in-One Cartoon Voice, SFX & Image Studio</title>
   <style>
     :root {
       --bg: #0b1120;
-      --card: #131c31;
-      --card-border: #24324d;
+      --panel: #111827;
+      --card: #1e293b;
+      --border: #334155;
       --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --purple: #8b5cf6;
-      --green: #10b981;
-      --danger: #ef4444;
+      --accent2: #8b5cf6;
+      --green: #22c55e;
+      --orange: #f59e0b;
+      --red: #ef4444;
     }
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body {
-      margin: 0; padding: 16px; background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
-      color: var(--text); min-height: 100vh;
-    }
-    .container { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 1280px; margin: 0 auto; }
 
-    .header {
-      background: rgba(19, 28, 49, 0.9); border: 1px solid var(--card-border);
-      border-radius: 18px; padding: 18px 22px; display: flex; flex-wrap: wrap;
-      align-items: center; justify-content: space-between; gap: 14px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e1b4b);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
     }
-    .brand h1 { margin: 0; font-size: 1.45rem; background: linear-gradient(90deg, #38bdf8, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .brand p { margin: 3px 0 0; font-size: 0.85rem; color: var(--muted); }
+    .brand { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .brand h1 { font-size: 1.45rem; color: var(--accent); }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
 
-    .lang-switch-wrap { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.92rem; }
-    .lang-label { color: var(--muted); transition: 0.25s; }
-    .lang-label.active { color: #fff; text-shadow: 0 0 10px rgba(56,189,248,0.7); }
-    .switch { position: relative; display: inline-block; width: 64px; height: 32px; }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute; cursor: pointer; inset: 0; border-radius: 34px;
-      background: linear-gradient(90deg, #0ea5e9, #6366f1);
-      transition: 0.3s; box-shadow: inset 0 2px 6px rgba(0,0,0,0.4);
+    .api-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      align-items: end;
     }
-    .slider::before {
-      content: ""; position: absolute; height: 24px; width: 24px; left: 4px; bottom: 4px;
-      background: #fff; border-radius: 50%; transition: 0.3s;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.9rem;
     }
-    input:checked + .slider { background: linear-gradient(90deg, #f97316, #ec4899); }
-    input:checked + .slider::before { transform: translateX(32px); }
+    .lang-toggle { display: flex; gap: 8px; }
+    .lang-btn {
+      flex: 1;
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .lang-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
 
-    .api-card {
-      background: var(--card); border: 1px solid var(--card-border);
-      border-radius: 16px; padding: 16px 20px;
+    .main-nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
     }
-    .api-card label { display: block; font-size: 0.88rem; font-weight: 600; color: #cbd5e1; margin-bottom: 8px; }
-    textarea, select {
-      width: 100%; background: #0b1120; color: var(--text);
-      border: 1px solid #334155; border-radius: 10px; padding: 10px 12px;
-      font-size: 0.92rem; outline: none; transition: 0.2s; resize: vertical;
+    .nav-btn {
+      padding: 14px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
     }
-    textarea:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56,189,248,0.18); }
-    .api-actions { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
-    .badge {
-      font-size: 0.78rem; padding: 4px 10px; border-radius: 99px;
-      background: rgba(56,189,248,0.15); color: var(--accent); font-weight: 600;
+    .nav-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .nav-btn.active {
+      background: linear-gradient(135deg, #0284c7, #6d28d9);
+      border-color: var(--accent);
+      color: #fff;
     }
 
-    .model-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
-    .model-row label { margin: 0; font-size: 0.82rem; color: var(--muted); }
-    .model-row select { width: auto; min-width: 240px; padding: 6px 10px; font-size: 0.85rem; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
 
     .section-title {
-      font-size: 1.05rem; font-weight: 700; color: #e2e8f0;
-      margin: 6px 0 -8px; display: flex; align-items: center; gap: 8px;
+      font-size: 1.1rem;
+      margin: 18px 0 10px;
+      padding: 8px 12px;
+      background: #0f172a;
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
     }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
-
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
     .char-card {
-      background: var(--card); border: 1px solid var(--card-border);
-      border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
-      transition: 0.25s; box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
-    .char-card:hover { border-color: #3b5280; }
-    .char-card.loading { border-color: var(--accent); box-shadow: 0 0 22px rgba(56,189,248,0.22); }
-
-    .avatar-box {
-      display: flex; align-items: center; gap: 14px;
-      background: rgba(11,17,32,0.7); border-radius: 14px; padding: 10px 14px;
-      border: 1px solid rgba(51,65,85,0.6);
+    .char-top { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
+    .name-row { display: flex; align-items: center; gap: 6px; }
+    .name-row h3 { font-size: 1rem; }
+    .btn-rename {
+      background: #0f172a; color: var(--muted); border: 1px solid var(--border);
+      border-radius: 6px; padding: 2px 6px; cursor: pointer; font-size: 0.75rem;
     }
-    .avatar-svg { width: 64px; height: 64px; flex-shrink: 0; border-radius: 50%; background: #1e293b; padding: 4px; }
-    .char-card.loading .avatar-svg { animation: pulseAvatar 0.9s infinite alternate ease-in-out; }
-    @keyframes pulseAvatar {
-      from { transform: scale(1); box-shadow: 0 0 0 rgba(56,189,248,0); }
-      to { transform: scale(1.07); box-shadow: 0 0 18px rgba(56,189,248,0.65); }
+    .btn-rename:hover { color: #fff; border-color: var(--accent); }
+    .char-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: #0f172a;
+      color: var(--accent);
+      border: 1px solid var(--border);
+      white-space: nowrap;
     }
-    .char-meta h3 { margin: 0; font-size: 1.05rem; color: #f8fafc; }
-    .char-meta span { font-size: 0.8rem; color: var(--muted); }
 
-    .age-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .age-row label { font-size: 0.84rem; color: #cbd5e1; font-weight: 600; white-space: nowrap; }
-    .age-row select { width: 130px; padding: 6px 10px; font-weight: 600; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .speed-box { background: #0f172a; padding: 8px; border-radius: 8px; border: 1px solid var(--border); }
+    .speed-box label { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .speed-box input[type="range"] { width: 100%; accent-color: var(--accent); }
 
+    textarea {
+      width: 100%;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.88rem;
+      resize: vertical;
+    }
+
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn {
-      border: none; border-radius: 10px; padding: 11px 16px;
-      font-size: 0.92rem; font-weight: 700; cursor: pointer;
-      transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.84rem;
+      text-align: center;
       text-decoration: none;
+      color: #fff;
     }
-    .btn:active { transform: scale(0.97); }
+    .btn-preview { background: #0284c7; }
+    .btn-dl { background: var(--green); }
+    .btn-purple { background: var(--accent2); }
+    .btn-orange { background: var(--orange); color: #0f172a; }
+    .btn-gray { background: #334155; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-save {
-      background: linear-gradient(135deg, #334155, #475569); color: #f8fafc;
-      border: 1px solid #64748b;
-    }
-    .btn-save:hover { box-shadow: 0 4px 12px rgba(100,116,139,0.4); }
-    .btn-need {
-      background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff;
-      box-shadow: 0 4px 14px rgba(245,158,11,0.35);
-    }
-    .btn-need:hover { box-shadow: 0 6px 18px rgba(234,88,12,0.55); }
-    .btn-gen {
-      background: linear-gradient(135deg, #0ea5e9, #7c3aed); color: #fff; flex: 1;
-      box-shadow: 0 4px 14px rgba(14,165,233,0.35);
-    }
-    .btn-gen:hover:not(:disabled) { box-shadow: 0 6px 20px rgba(124,58,237,0.5); }
-    .btn-dl {
-      background: linear-gradient(135deg, #10b981, #059669); color: #fff;
-      box-shadow: 0 4px 14px rgba(16,185,129,0.35); display: none;
-    }
-    .btn-dl:hover { box-shadow: 0 6px 18px rgba(16,185,129,0.55); }
-    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
 
-    /* Glowing "Here your API key" button */
-    .btn-glow-api {
-      width: 100%; padding: 14px 20px; border-radius: 12px;
-      background: linear-gradient(90deg, #06b6d4, #8b5cf6, #ec4899);
-      background-size: 200% auto; color: #fff; font-size: 1.05rem; font-weight: 800;
-      text-align: center; text-decoration: none; display: inline-flex;
-      align-items: center; justify-content: center; gap: 8px;
-      animation: glowPulse 1.8s infinite alternate ease-in-out, bgMove 3s linear infinite;
-    }
-    @keyframes glowPulse {
-      from { box-shadow: 0 0 12px rgba(6,182,212,0.6), 0 0 24px rgba(139,92,246,0.4); transform: scale(1); }
-      to { box-shadow: 0 0 22px rgba(236,72,153,0.85), 0 0 40px rgba(6,182,212,0.75); transform: scale(1.02); }
-    }
-    @keyframes bgMove {
-      to { background-position: 200% center; }
-    }
+    .status { font-size: 0.78rem; color: var(--muted); min-height: 16px; }
+    audio { width: 100%; height: 34px; margin-top: 2px; }
 
-    /* Modal Guide */
-    .modal-overlay {
-      display: none; position: fixed; inset: 0; z-index: 999;
-      background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(6px);
-      padding: 16px; overflow-y: auto; align-items: flex-start; justify-content: center;
+    .box-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
     }
-    .modal-overlay.open { display: flex; }
-    .modal-box {
-      background: var(--card); border: 1px solid var(--card-border);
-      border-radius: 18px; width: 100%; max-width: 560px; padding: 20px;
-      margin: 20px auto; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
-      display: flex; flex-direction: column; gap: 16px;
+    .sub-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .sub-btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
     }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--card-border); padding-bottom: 12px; }
-    .modal-head h2 { margin: 0; font-size: 1.2rem; color: var(--accent); }
-    .close-btn {
-      background: #1e293b; color: #f8fafc; border: 1px solid #475569;
-      border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: 700;
+    .sub-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.82rem;
+      cursor: pointer;
     }
-    .step-item {
-      background: #0b1120; border: 1px solid #1e293b; border-radius: 12px;
-      padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .img-preview { margin-top: 14px; text-align: center; }
+    .img-preview img { max-width: 100%; max-height: 460px; border-radius: 12px; border: 1px solid var(--border); }
+    .result-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 10px;
+      margin-top: 8px;
     }
-    .step-item h4 { margin: 0; color: #facc15; font-size: 0.95rem; }
-    .step-item p { margin: 0; color: #cbd5e1; font-size: 0.88rem; line-height: 1.45; }
-    .step-item img {
-      width: 100%; max-height: 420px; object-fit: contain;
-      border-radius: 8px; border: 1px solid #334155; background: #020617;
-    }
-
-    .progress-wrap {
-      display: none; width: 100%; height: 6px; background: #0b1120;
-      border-radius: 99px; overflow: hidden; border: 1px solid #1e293b;
-    }
-    .char-card.loading .progress-wrap { display: block; }
-    .progress-bar {
-      width: 45%; height: 100%; border-radius: 99px;
-      background: linear-gradient(90deg, transparent, #38bdf8, #a78bfa, transparent);
-      animation: slideLoad 1.1s infinite linear;
-    }
-    @keyframes slideLoad {
-      from { transform: translateX(-100%); }
-      to { transform: translateX(260%); }
-    }
-
-    .status { font-size: 0.82rem; color: var(--muted); min-height: 18px; }
-    .status.ok { color: #34d399; }
-    .status.err { color: #f87171; }
-    audio { width: 100%; height: 38px; display: none; margin-top: 2px; border-radius: 8px; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <div class="brand">
-        <h1>🎙️ AGS Voice Studio</h1>
-        <p>2D Cartoon Character TTS • Auto Model Fallback • MP3 Download</p>
-      </div>
-      <div class="lang-switch-wrap">
-        <span id="lblBn" class="lang-label active">বাংলা</span>
-        <label class="switch" title="বাংলা / হিন্দি পরিবর্তন করুন">
-          <input type="checkbox" id="langToggle" onchange="toggleLanguage()">
-          <span class="slider"></span>
-        </label>
-        <span id="lblHi" class="lang-label">हिन्दी</span>
+
+<header>
+  <div class="brand">
+    <div>
+      <h1>🎙️ AGS Studio</h1>
+      <p>Human Voice (24 Characters) • Animal Sound • BG Sound Effects • Free Image</p>
+    </div>
+    <div class="lang-toggle">
+      <button id="lang-bn" class="lang-btn active" onclick="setLang('bn')">বাংলা (Bangla)</button>
+      <button id="lang-hi" class="lang-btn" onclick="setLang('hi')">हिन्दी (Hindi)</button>
+    </div>
+  </div>
+  <div class="api-grid">
+    <div class="field">
+      <label>Gemini API Keys (comma diye ekadhik dite paro):</label>
+      <input id="geminiKeys" type="password" placeholder="AIzaSy... , AIzaSy..." />
+    </div>
+    <div class="field">
+      <label>Pixabay API Key (Optional - Real SFX search er jonno):</label>
+      <input id="pixabayKey" type="password" placeholder="Pixabay API key..." />
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-dl" onclick="saveKeys()">💾 Save Keys</button>
+    </div>
+  </div>
+  <div id="keyStatus" class="status" style="margin-top:6px;"></div>
+</header>
+
+<nav class="main-nav">
+  <button class="nav-btn active" onclick="openTab('human', this)">🗣️ Human Voice</button>
+  <button class="nav-btn" onclick="openTab('animal', this)">🐾 Animals Voice / Sound</button>
+  <button class="nav-btn" onclick="openTab('sfx', this)">🎵 Sound Effect (BG)</button>
+  <button class="nav-btn" onclick="openTab('image', this)">🖼️ Free Image</button>
+</nav>
+
+<!-- TAB 1: HUMAN VOICE -->
+<section id="tab-human" class="tab-panel active">
+  <h2 class="section-title">🎬 Narration (গল্প বলার ভয়েস — ৩ ছেলে + ৩ মেয়ে)</h2>
+  <div id="secNarration" class="cards-grid"></div>
+
+  <h2 class="section-title">🧑 ১৯ বছরের ছেলে-মেয়ে (Young Adults — ৩ মেয়ে + ৩ ছেলে)</h2>
+  <div id="secYouth" class="cards-grid"></div>
+
+  <h2 class="section-title">🧒 ছোট বাচ্চা (Kids, বয়স ১–১৮ — ৩ মেয়ে + ৩ ছেলে)</h2>
+  <div id="secKids" class="cards-grid"></div>
+
+  <h2 class="section-title">👵👴 দাদি (1.3x) ও দাদু (1.5x Clear Non-Nasal)</h2>
+  <div id="secElderly" class="cards-grid"></div>
+</section>
+
+<!-- TAB 2: ANIMAL SOUND -->
+<section id="tab-animal" class="tab-panel">
+  <div class="box-panel">
+    <h2 style="margin-bottom:10px;">🐾 Animal, Bird & Keet Sound Generator</h2>
+    <div class="sub-btns">
+      <button class="sub-btn active" onclick="selectAnimalCat('animals', this)">🦁 Animals (পশু)</button>
+      <button class="sub-btn" onclick="selectAnimalCat('birds', this)">🐦 Birds (পাখি)</button>
+      <button class="sub-btn" onclick="selectAnimalCat('keet', this)">🦗 Keet / Insects (কীটপতঙ্গ)</button>
+    </div>
+
+    <div id="animalChips" class="chips"></div>
+
+    <div class="field" style="margin-top:10px;">
+      <label>Animal/Bird/Keet naam likho ba uporer chip select koro:</label>
+      <input id="animalInput" type="text" placeholder="যেমন: কুকুর / Dog, কাক / Crow, ঝিঁঝিঁ পোকা / Cricket" />
+    </div>
+
+    <div style="margin-top:12px;">
+      <label style="font-size:0.8rem; color:var(--muted);">Mood select koro:</label>
+      <div class="sub-btns" style="margin-top:6px;">
+        <button class="sub-btn active" onclick="selectAnimalMood('Normal', this)">😐 Normal</button>
+        <button class="sub-btn" onclick="selectAnimalMood('Angry', this)">😠 Angry</button>
+        <button class="sub-btn" onclick="selectAnimalMood('Calm', this)">😌 Calm</button>
       </div>
     </div>
 
-    <div class="api-card">
-      <label for="apiKeys">🔑 Gemini API Keys (প্রতি লাইনে ১টি করে ৩–৪টি key পেস্ট করো — শুধু তোমার ব্রাউজারেই সেভ থাকবে)</label>
-      <textarea id="apiKeys" rows="3" placeholder="AIzaSy...&#10;AIzaSy...&#10;AIzaSy..."></textarea>
-      <div class="api-actions">
-        <button class="btn btn-save" onclick="saveKeys()">💾 Save Keys</button>
-        <button class="btn btn-need" onclick="openGuide()">❓ Need API?</button>
-        <span id="keyBadge" class="badge">0 keys saved</span>
-        <span id="apiStatus" class="status"></span>
+    <div class="btn-row">
+      <button class="btn btn-preview" onclick="generateAnimalVoice()">🔊 Create Voice (Cartoon Imitation)</button>
+      <button class="btn btn-orange" onclick="searchAnimalRealSFX()">🌐 Real Copyright-Free Sound (Pixabay/Mixkit)</button>
+    </div>
+    <div id="animalStatus" class="status" style="margin-top:8px;"></div>
+    <audio id="animalAudio" controls style="display:none; margin-top:8px;"></audio>
+    <div id="animalLinks" style="margin-top:10px;"></div>
+  </div>
+</section>
+
+<!-- TAB 3: SOUND EFFECT (BG SOUND) -->
+<section id="tab-sfx" class="tab-panel">
+  <div class="box-panel">
+    <h2 style="margin-bottom:8px;">🔎 Option A: Pixabay Smart Search (Copyright-Free Real Sound)</h2>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
+      বাংলা, হিন্দি বা হিংলিশে যা ইচ্ছা লেখো (যেমন: "বৃষ্টির শব্দ", "রাতের জঙ্গলের আওয়াজ", "দরজা খোলার শব্দ")—Gemini বুঝে ইংরেজি কীওয়ার্ড বানিয়ে কপিরাইট-ফ্রি সাউন্ড খুঁজে দেবে।
+    </p>
+    <div class="field">
+      <input id="sfxQuery" type="text" placeholder="উদাহরণ: brishti porar shobdo ba raater hawa..." />
+    </div>
+    <div class="btn-row" style="margin-top:10px;">
+      <button class="btn btn-preview" onclick="smartSearchSFX()">✨ Smart Search SFX</button>
+    </div>
+    <div id="sfxSearchStatus" class="status" style="margin-top:8px;"></div>
+    <div id="sfxResults"></div>
+  </div>
+
+  <div class="box-panel">
+    <h2 style="margin-bottom:8px;">🎚️ Option B: Built-in AI BG Sound Creator (Loop up to 5 Min)</h2>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
+      কোনো API খরচ ছাড়াই সরাসরি ব্রাউজারে ৩০ সেকেন্ড থেকে ৫ মিনিট পর্যন্ত ব্যাকগ্রাউন্ড সাউন্ড বানিয়ে WAV ডাউনলোড করো।
+    </p>
+    <div class="row-2">
+      <div class="field">
+        <label>Sound Type:</label>
+        <select id="bgType">
+          <option value="rain">🌧️ Rain (বৃষ্টির শব্দ)</option>
+          <option value="wind">💨 Wind (হাওয়ার শব্দ)</option>
+          <option value="crickets">🦗 Night Crickets (রাতের ঝিঁঝিঁ পোকা)</option>
+          <option value="river">🌊 River / Ocean (নদী / ঢেউ)</option>
+          <option value="heartbeat">❤️ Heartbeat (হৃদস্পন্দন / সাসপেন্স)</option>
+        </select>
       </div>
-      <div class="model-row">
-        <label for="modelSelect">🤖 Model:</label>
-        <select id="modelSelect">
-          <option value="auto" selected>Auto Fallback (Flash → Pro)</option>
-          <option value="gemini-2.5-flash-preview-tts">gemini-2.5-flash-preview-tts</option>
-          <option value="gemini-2.5-pro-preview-tts">gemini-2.5-pro-preview-tts</option>
+      <div class="field">
+        <label>Duration:</label>
+        <select id="bgDuration">
+          <option value="30">30 Seconds</option>
+          <option value="60">1 Minute</option>
+          <option value="120">2 Minutes</option>
+          <option value="180" selected>3 Minutes</option>
+          <option value="300">5 Minutes</option>
         </select>
       </div>
     </div>
-
-    <div class="section-title">🧑 ১৯ বছরের ছেলে-মেয়ে (Young Adults)</div>
-    <div class="grid-2" id="secYouth"></div>
-
-    <div class="section-title">🧒 ছোট বাচ্চা (বয়স ১–১৮ বছর, ডিফল্ট ৬ বছর)</div>
-    <div class="grid-2" id="secKids"></div>
-
-    <div class="section-title">👵👴 বুড়ি (দিদিমা) ও বুড়ো (দাদু)</div>
-    <div class="grid-2" id="secElderly"></div>
-  </div>
-
-  <!-- Step-by-Step API Key Guide Modal -->
-  <div id="apiGuideModal" class="modal-overlay" onclick="if(event.target===this) closeGuide()">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h2>🔑 কীভাবে Free API Key নেবে?</h2>
-        <button class="close-btn" onclick="closeGuide()">✖ বন্ধ করো</button>
-      </div>
-
-      <div class="step-item">
-        <h4>ধাপ ১: "Create API key" বাটনে ক্লিক করো</h4>
-        <p>Google AI Studio খুলে ওপরের ডানদিকে থাকা <b>Create API key</b> বাটনে ক্লিক করো।</p>
-        <img src="%E2%80%8B1000159345.jpeg" alt="Step 1">
-      </div>
-
-      <div class="step-item">
-        <h4>ধাপ ২: আবার "Create key" বাটনে ক্লিক করো</h4>
-        <p>নতুন পপ-আপ বক্স খুললে নিচের ডানদিকের <b>Create key</b> বাটনে ক্লিক করো।</p>
-        <img src="%E2%80%8B1000159346.jpeg" alt="Step 2">
-      </div>
-
-      <div class="step-item">
-        <h4>ধাপ ৩: ২–৩ সেকেন্ড অপেক্ষা করো</h4>
-        <p>তোমার নতুন API key তৈরি হচ্ছে—একটু লোডিং শেষ হওয়া পর্যন্ত অপেক্ষা করো।</p>
-        <img src="%E2%80%8B1000159343.jpeg" alt="Step 3">
-      </div>
-
-      <div class="step-item">
-        <h4>ধাপ ৪: API Key কপি করো</h4>
-        <p><b>API Key</b>-এর ডানপাশে থাকা ছোট <b>Copy আইকনে</b> ক্লিক করে key-টা কপি করে নাও।</p>
-        <img src="%E2%80%8B1000159347.jpeg" alt="Step 4">
-      </div>
-
-      <div class="step-item">
-        <h4>ধাপ ৫: ওয়েবসাইটে পেস্ট করে সেভ করো</h4>
-        <p>আমাদের ওয়েবসাইটের API Key বক্সে কপি করা key-টা পেস্ট করে <b>Save Keys</b> বাটনে ক্লিক করো। ব্যস, রেডি!</p>
-        <img src="%E2%80%8B1000159349.jpeg" alt="Step 5">
-      </div>
-
-      <a class="btn-glow-api" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">
-        ✨ Here your API key
-      </a>
+    <div class="btn-row" style="margin-top:12px;">
+      <button id="btnGenBG" class="btn btn-purple" onclick="createBGSound()">🎵 Create BG Sound</button>
+      <a id="dlBG" class="btn btn-dl" style="display:none;" download="bg_sound.wav">⬇️ Download WAV</a>
     </div>
+    <div id="bgStatus" class="status" style="margin-top:8px;"></div>
+    <audio id="bgAudio" controls style="display:none; margin-top:8px;"></audio>
   </div>
+</section>
 
-  <script>
-    const MODELS = [
-      'gemini-2.5-flash-preview-tts',
-      'gemini-2.5-pro-preview-tts'
-    ];
+<!-- TAB 4: FREE IMAGE -->
+<section id="tab-image" class="tab-panel">
+  <div class="box-panel">
+    <h2 style="margin-bottom:10px;">🖼️ Free Image (Pinterest + AI Image Creator)</h2>
+    <div class="field">
+      <label>কী ছবি চাই লেখো (বাংলা বা ইংরেজিতে):</label>
+      <input id="imgPrompt" type="text" placeholder="যেমন: village sunset cartoon background, cute parrot png..." />
+    </div>
+    <div class="chips">
+      <button class="chip" onclick="addImgTag('cute cartoon bird PNG transparent background')">🐦 পাখি PNG</button>
+      <button class="chip" onclick="addImgTag('cute cartoon animal PNG white background')">🐾 পশু PNG</button>
+      <button class="chip" onclick="addImgTag('indian village 2D cartoon background')">🏡 গ্রামের ব্যাকগ্রাউন্ড</button>
+      <button class="chip" onclick="addImgTag('magical night forest 2D cartoon illustration')">🌙 রাতের জঙ্গল</button>
+    </div>
+    <div class="btn-row" style="margin-top:12px;">
+      <button class="btn btn-purple" onclick="createAIImage()">✨ Create Image (AI)</button>
+      <button class="btn btn-orange" onclick="openPinterest()">📌 Pinterest থেকে নাও</button>
+    </div>
+    <div id="imgStatus" class="status" style="margin-top:8px;"></div>
+    <div id="imgPreview" class="img-preview"></div>
+  </div>
+</section>
 
-    const AVATARS = {
-      girl19: `<svg class="avatar-svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#312e81"/><path d="M22 52 C20 20, 80 20, 78 52 L82 78 C68 72, 32 72, 18 78 Z" fill="#1e1b4b"/><circle cx="50" cy="48" r="24" fill="#fde68a"/><path d="M26 42 Q50 18 74 42 Q58 30 26 42Z" fill="#1e1b4b"/><circle cx="42" cy="47" r="3.2" fill="#0f172a"/><circle cx="58" cy="47" r="3.2" fill="#0f172a"/><path d="M43 58 Q50 64 57 58" stroke="#be123c" stroke-width="2.8" fill="none" stroke-linecap="round"/><circle cx="35" cy="53" r="3.5" fill="#fca5a5" opacity="0.6"/><circle cx="65" cy="53" r="3.5" fill="#fca5a5" opacity="0.6"/></svg>`,
-      boy19:  `<svg class="avatar-svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#0c4a6e"/><circle cx="50" cy="50" r="24" fill="#fcd34d"/><path d="M26 42 Q32 18 52 20 Q74 20 74 42 Q58 26 26 42Z" fill="#0f172a"/><circle cx="42" cy="49" r="3.2" fill="#0f172a"/><circle cx="58" cy="49" r="3.2" fill="#0f172a"/><path d="M43 61 Q50 66 57 61" stroke="#7c2d12" stroke-width="2.8" fill="none" stroke-linecap="round"/></svg>`,
-      kidGirl:`<svg class="avatar-svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#831843"/><circle cx="24" cy="40" r="10" fill="#1f2937"/><circle cx="76" cy="40" r="10" fill="#1f2937"/><circle cx="50" cy="50" r="23" fill="#fef08a"/><path d="M27 42 Q50 22 73 42 Z" fill="#1f2937"/><circle cx="42" cy="49" r="3.5" fill="#0f172a"/><circle cx="58" cy="49" r="3.5" fill="#0f172a"/><circle cx="41" cy="48" r="1" fill="#fff"/><circle cx="57" cy="48" r="1" fill="#fff"/><path d="M44 60 Q50 67 56 60" stroke="#e11d48" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
-      kidBoy: `<svg class="avatar-svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#065f46"/><circle cx="50" cy="52" r="23" fill="#fde68a"/><path d="M27 44 Q50 18 73 44 Z" fill="#38bdf8"/><rect x="44" y="38" width="32" height="6" rx="3" fill="#0284c7"/><circle cx="42" cy="51" r="3.5" fill="#0f172a"/><circle cx="58" cy="51" r="3.5" fill="#0f172a"/><path d="M44 62 Q50 68 56 62" stroke="#b45309" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
-      buri:   `<svg class="avatar-svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#4c1d95"/><circle cx="50" cy="24" r="11" fill="#e2e8f0"/><circle cx="50" cy="52" r="23" fill="#fed7aa"/><path d="M27 44 Q50 24 73 44 Z" fill="#e2e8f0"/><circle cx="42" cy="51" r="7" fill="none" stroke="#94a3b8" stroke-width="2.2"/><circle cx="58" cy="51" r="7" fill="none" stroke="#94a3b8" stroke-width="2.2"/><line x1="49" y1="51" x2="51" y2="51" stroke="#94a3b8" stroke-width="2.2"/><circle cx="42" cy="51" r="2.2" fill="#0f172a"/><circle cx="58" cy="51" r="2.2" fill="#0f172a"/><path d="M45 64 Q50 67 55 64" stroke="#9a3412" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`,
-      buro:   `<svg class="avatar-svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#334155"/><circle cx="50" cy="50" r="23" fill="#fed7aa"/><path d="M28 40 Q50 26 72 40" stroke="#cbd5e1" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="42" cy="49" r="6.5" fill="none" stroke="#64748b" stroke-width="2.2"/><circle cx="58" cy="49" r="6.5" fill="none" stroke="#64748b" stroke-width="2.2"/><circle cx="42" cy="49" r="2.2" fill="#0f172a"/><circle cx="58" cy="49" r="2.2" fill="#0f172a"/><path d="M38 60 Q50 56 62 60 Q50 66 38 60Z" fill="#e2e8f0"/></svg>`
-    };
+<script>
+  let currentLang = 'bn';
+  let keyIndex = 0;
+  let audioCache = {}; // stores { wavBlob, baseRate } per character id
+  let currentAnimalCat = 'animals';
+  let currentAnimalMood = 'Normal';
 
-    const CHARACTERS = [
-      { id: 'girl19', section: 'secYouth', name: '১৯ বছরের মেয়ে', sub: 'Young Female (Sweet & Clear)', voice: 'Aoede', pitch: 1.04, speed: 0.98, style: 'Speak like a sweet, expressive 19-year-old girl.' },
-      { id: 'boy19',  section: 'secYouth', name: '১৯ বছরের ছেলে', sub: 'Young Male (Hero & Clear)', voice: 'Puck', pitch: 0.98, speed: 1.00, style: 'Speak like a confident, expressive 19-year-old boy.' },
-      { id: 'kidGirl',section: 'secKids',  name: 'মেয়ে বাচ্চা', sub: 'Girl (Age 1–18)', voice: 'Zephyr', isKid: true, gender: 'girl' },
-      { id: 'kidBoy', section: 'secKids',  name: 'ছেলে বাচ্চা', sub: 'Boy (Age 1–18)', voice: 'Puck',   isKid: true, gender: 'boy' },
-      { id: 'buri',   section: 'secElderly', name: 'বুড়ি (দিদিমা)', sub: 'Elderly Grandmother', voice: 'Leda', pitch: 0.85, speed: 0.86, style: 'Speak slowly and warmly like a 70-year-old grandmother.' },
-      { id: 'buro',   section: 'secElderly', name: 'বুড়ো (দাদু)', sub: 'Elderly Grandfather', voice: 'Charon', pitch: 0.78, speed: 0.85, style: 'Speak slowly like a wise, deep-voiced 75-year-old grandfather.' }
-    ];
+  const CHARACTERS = [
+    // Narration (6)
+    { id: 'nar_m1', section: 'secNarration', name: 'Narrator Male 1', sub: 'Deep Storyteller', voice: 'Orus', speed: 1.0, style: 'Speak like a rich, calm, engaging male storyteller narrating a cartoon story.' },
+    { id: 'nar_m2', section: 'secNarration', name: 'Narrator Male 2', sub: 'Warm Documentary', voice: 'Fenrir', speed: 1.0, style: 'Speak with a warm, clear, expressive male narrative voice.' },
+    { id: 'nar_m3', section: 'secNarration', name: 'Narrator Male 3', sub: 'Energetic Host', voice: 'Puck', speed: 1.05, style: 'Speak energetically and clearly like an upbeat cartoon story narrator.' },
+    { id: 'nar_f1', section: 'secNarration', name: 'Narrator Female 1', sub: 'Sweet & Clear', voice: 'Aoede', speed: 1.0, style: 'Speak warmly, clearly and sweetly like a female folklore storyteller.' },
+    { id: 'nar_f2', section: 'secNarration', name: 'Narrator Female 2', sub: 'Calm Emotional', voice: 'Leda', speed: 1.0, style: 'Speak softly, clearly and emotionally like a gentle female narrator.' },
+    { id: 'nar_f3', section: 'secNarration', name: 'Narrator Female 3', sub: 'Crisp & Bright', voice: 'Kore', speed: 1.05, style: 'Speak brightly and clearly like an engaging female cartoon narrator.' },
 
-    let currentLang = 'Bengali';
-    let currentKeyIndex = 0;
+    // Youth 19 (6)
+    { id: 'y_f1', section: 'secYouth', name: 'Youth Girl 1', sub: '19yo Cheerful', voice: 'Zephyr', speed: 1.05, style: 'Speak like a cheerful, friendly 19-year-old young woman.' },
+    { id: 'y_f2', section: 'secYouth', name: 'Youth Girl 2', sub: '19yo Sweet', voice: 'Leda', speed: 1.0, style: 'Speak like a soft, caring 19-year-old college girl.' },
+    { id: 'y_f3', section: 'secYouth', name: 'Youth Girl 3', sub: '19yo Confident', voice: 'Kore', speed: 1.05, style: 'Speak like a smart, confident 19-year-old young woman.' },
+    { id: 'y_m1', section: 'secYouth', name: 'Youth Boy 1', sub: '19yo Friendly', voice: 'Puck', speed: 1.05, style: 'Speak like a lively, friendly 19-year-old young man.' },
+    { id: 'y_m2', section: 'secYouth', name: 'Youth Boy 2', sub: '19yo Calm', voice: 'Orus', speed: 1.0, style: 'Speak like a calm, honest 19-year-old young man.' },
+    { id: 'y_m3', section: 'secYouth', name: 'Youth Boy 3', sub: '19yo Bold', voice: 'Fenrir', speed: 1.05, style: 'Speak like a bold, expressive 19-year-old young man.' },
 
-    function openGuide() {
-      document.getElementById('apiGuideModal').classList.add('open');
+    // Kids 1-18 (6)
+    { id: 'k_f1', section: 'secKids', name: 'Kid Girl 1', sub: 'Cute & Happy', isKid: true, voice: 'Leda', speed: 1.1, style: 'Speak brightly and innocently like a cute child.' },
+    { id: 'k_f2', section: 'secKids', name: 'Kid Girl 2', sub: 'Playful', isKid: true, voice: 'Zephyr', speed: 1.12, style: 'Speak playfully and energetically like a young girl.' },
+    { id: 'k_f3', section: 'secKids', name: 'Kid Girl 3', sub: 'Sweet Shy', isKid: true, voice: 'Aoede', speed: 1.05, style: 'Speak sweetly and gently like a shy young girl.' },
+    { id: 'k_m1', section: 'secKids', name: 'Kid Boy 1', sub: 'Naughty / Fun', isKid: true, voice: 'Puck', speed: 1.12, style: 'Speak playfully and excitedly like a naughty cartoon boy.' },
+    { id: 'k_m2', section: 'secKids', name: 'Kid Boy 2', sub: 'Innocent', isKid: true, voice: 'Zephyr', speed: 1.08, style: 'Speak innocently and clearly like a young boy.' },
+    { id: 'k_m3', section: 'secKids', name: 'Kid Boy 3', sub: 'Smart Kid', isKid: true, voice: 'Enceladus', speed: 1.08, style: 'Speak clearly and curiously like a smart young boy.' },
+
+    // Elderly Dadi (3 @ 1.3x) & Dadu (3 @ 1.5x non-nasal)
+    { id: 'buri1', section: 'secElderly', name: 'Dadi Character 1', sub: 'Soft & Warm (1.3x)', voice: 'Leda', speed: 1.3, style: 'Speak warmly like a gentle grandmother. Open, natural, clear voice, not nasal.' },
+    { id: 'buri2', section: 'secElderly', name: 'Dadi Character 2', sub: 'Storyteller (1.3x)', voice: 'Aoede', speed: 1.3, style: 'Speak clearly like an older woman telling a village story. Natural open tone, not muffled.' },
+    { id: 'buri3', section: 'secElderly', name: 'Dadi Character 3', sub: 'Strict / Feisty (1.3x)', voice: 'Kore', speed: 1.3, style: 'Speak firmly and sharply like a feisty older village woman. Very clear pronunciation.' },
+    { id: 'buro1', section: 'secElderly', name: 'Dadu Character 1', sub: 'Clear & Wise (1.5x)', voice: 'Orus', speed: 1.5, style: 'Speak clearly with a natural, open, chest-resonant voice like a warm 70-year-old grandfather. Do NOT sound nasal or muffled.' },
+    { id: 'buro2', section: 'secElderly', name: 'Dadu Character 2', sub: 'Friendly Elder (1.5x)', voice: 'Fenrir', speed: 1.5, style: 'Speak crisply and warmly like a friendly elderly man chatting naturally. Zero nasal tone.' },
+    { id: 'buro3', section: 'secElderly', name: 'Dadu Character 3', sub: 'Village Head (1.5x)', voice: 'Enceladus', speed: 1.5, style: 'Speak clearly and confidently like a respected senior village elder. Open, natural, non-nasal voice.' }
+  ];
+
+  const ANIMAL_CHIPS = {
+    animals: ['কুকুর / Dog', 'বিড়াল / Cat', 'সিংহ / Lion', 'বাঘ / Tiger', 'গরু / Cow', 'ছাগল / Goat', 'হাতি / Elephant', 'ঘোড়া / Horse', 'বাঁদর / Monkey'],
+    birds: ['কাক / Crow', 'কোকিল / Cuckoo', 'টিয়া / Parrot', 'মোরগ / Rooster', 'হাঁস / Duck', 'চড়ুই / Sparrow', 'পেঁচা / Owl', 'ময়ূর / Peacock'],
+    keet: ['ঝিঁঝিঁ পোকা / Cricket', 'মশা / Mosquito', 'মৌমাছি / Bee', 'ফড়িং / Grasshopper', 'মাছি / Fly']
+  };
+
+  function openTab(tabId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function setLang(l) {
+    currentLang = l;
+    document.getElementById('lang-bn').classList.toggle('active', l === 'bn');
+    document.getElementById('lang-hi').classList.toggle('active', l === 'hi');
+  }
+
+  function loadKeys() {
+    document.getElementById('geminiKeys').value = localStorage.getItem('ags_gemini_keys') || '';
+    document.getElementById('pixabayKey').value = localStorage.getItem('ags_pixabay_key') || '';
+  }
+
+  function saveKeys() {
+    localStorage.setItem('ags_gemini_keys', document.getElementById('geminiKeys').value.trim());
+    localStorage.setItem('ags_pixabay_key', document.getElementById('pixabayKey').value.trim());
+    document.getElementById('keyStatus').textContent = '✅ API Keys browser-e save hoye geche!';
+  }
+
+  function getNextGeminiKey() {
+    const raw = (document.getElementById('geminiKeys').value || localStorage.getItem('ags_gemini_keys') || '').trim();
+    const list = raw.split(/[\n,]+/).map(k => k.trim()).filter(Boolean);
+    if (!list.length) return null;
+    const k = list[keyIndex % list.length];
+    keyIndex++;
+    return k;
+  }
+
+  function getCharName(c) {
+    try {
+      const saved = JSON.parse(localStorage.getItem('ags_char_names') || '{}');
+      return saved[c.id] || c.name;
+    } catch { return c.name; }
+  }
+
+  function renameChar(id) {
+    const c = CHARACTERS.find(x => x.id === id);
+    const val = prompt('নতুন নাম লেখো (যেমন: Shibu, Didima):', getCharName(c));
+    if (val && val.trim()) {
+      const saved = JSON.parse(localStorage.getItem('ags_char_names') || '{}');
+      saved[id] = val.trim();
+      localStorage.setItem('ags_char_names', JSON.stringify(saved));
+      document.getElementById('name-' + id).textContent = val.trim();
     }
-    function closeGuide() {
-      document.getElementById('apiGuideModal').classList.remove('open');
+  }
+
+  function buildAgeOptions() {
+    let html = '';
+    for (let i = 1; i <= 18; i++) {
+      html += `<option value="${i}" ${i === 6 ? 'selected' : ''}>${i} বছর</option>`;
     }
+    return html;
+  }
 
-    function buildAgeOptions() {
-      let html = '';
-      for (let i = 1; i <= 18; i++) {
-        html += `<option value="${i}" ${i === 6 ? 'selected' : ''}>${i} বছর</option>`;
-      }
-      return html;
-    }
-
-    function renderCards() {
-      CHARACTERS.forEach(c => {
-        const container = document.getElementById(c.section);
-        const ageHtml = c.isKid ? `
-          <div class="age-row">
-            <label for="age-${c.id}">বয়স নির্বাচন করো:</label>
-            <select id="age-${c.id}">${buildAgeOptions()}</select>
-          </div>` : '';
-
-        const card = document.createElement('div');
-        card.className = 'char-card';
-        card.id = `card-${c.id}`;
-        card.innerHTML = `
-          <div class="avatar-box">
-            ${AVATARS[c.id]}
-            <div class="char-meta">
-              <h3>${c.name}</h3>
-              <span>${c.sub}</span>
+  function renderHumanCards() {
+    CHARACTERS.forEach(c => {
+      const container = document.getElementById(c.section);
+      const card = document.createElement('div');
+      card.className = 'char-card';
+      card.innerHTML = `
+        <div class="char-top">
+          <div>
+            <div class="name-row">
+              <h3 id="name-${c.id}">${getCharName(c)}</h3>
+              <button class="btn-rename" onclick="renameChar('${c.id}')" title="Rename">✏️</button>
             </div>
+            <div class="char-sub">${c.sub}</div>
           </div>
-          ${ageHtml}
-          <textarea id="text-${c.id}" rows="3" placeholder="এখানে ডায়লগ লেখো বা পেস্ট করো..."></textarea>
-          <div class="progress-wrap"><div class="progress-bar"></div></div>
-          <div class="btn-row">
-            <button id="btn-${c.id}" class="btn btn-gen" onclick="generateVoice('${c.id}')">✨ Generate Voice</button>
-            <a id="dl-${c.id}" class="btn btn-dl" download="${c.id}.mp3">⬇️ Download MP3</a>
+          <span class="badge">${c.voice}</span>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Emotion / Mood:</label>
+            <select id="emo-${c.id}">
+              <option value="Normal">😐 Normal</option>
+              <option value="Happy">😄 Happy</option>
+              <option value="Angry">😠 Angry</option>
+              <option value="Sad">😢 Sad</option>
+              <option value="Scared">😱 Scared</option>
+            </select>
           </div>
-          <div id="status-${c.id}" class="status"></div>
-          <audio id="audio-${c.id}" controls></audio>
-        `;
-        container.appendChild(card);
-      });
-    }
+          ${c.isKid ? `
+          <div class="field">
+            <label>বয়স (Age):</label>
+            <select id="age-${c.id}">${buildAgeOptions()}</select>
+          </div>` : `
+          <div class="speed-box">
+            <label><span>Speed</span><span id="spdVal-${c.id}">${c.speed}x</span></label>
+            <input type="range" id="spd-${c.id}" min="0.7" max="2.0" step="0.05" value="${c.speed}" oninput="onSpeedChange('${c.id}', this.value)" />
+          </div>`}
+        </div>
 
-    function toggleLanguage() {
-      const isHi = document.getElementById('langToggle').checked;
-      currentLang = isHi ? 'Hindi' : 'Bengali';
-      document.getElementById('lblBn').classList.toggle('active', !isHi);
-      document.getElementById('lblHi').classList.toggle('active', isHi);
-    }
+        ${c.isKid ? `
+        <div class="speed-box">
+          <label><span>Speed</span><span id="spdVal-${c.id}">${c.speed}x</span></label>
+          <input type="range" id="spd-${c.id}" min="0.7" max="2.0" step="0.05" value="${c.speed}" oninput="onSpeedChange('${c.id}', this.value)" />
+        </div>` : ''}
 
-    function getKeys() {
-      return document.getElementById('apiKeys').value.split('\n').map(k => k.trim()).filter(Boolean);
-    }
+        <textarea id="txt-${c.id}" rows="2" placeholder="এখানে বাংলা বা হিন্দি ডায়লগ লেখো..."></textarea>
 
-    function saveKeys() {
-      const keys = getKeys();
-      localStorage.setItem('ags_gemini_keys', JSON.stringify(keys));
-      document.getElementById('keyBadge').textContent = `${keys.length} key${keys.length === 1 ? '' : 's'} saved`;
-      const s = document.getElementById('apiStatus');
-      s.className = 'status ok';
-      s.textContent = `✓ ${keys.length}টি key ব্রাউজারে সেভ হয়েছে!`;
-    }
+        <div class="btn-row">
+          <button id="prev-${c.id}" class="btn btn-preview" onclick="previewVoice('${c.id}')">🔊 Preview Voice</button>
+          <button id="dl-${c.id}" class="btn btn-dl" onclick="downloadAdjusted('${c.id}')" disabled>⬇️ Create & Download</button>
+        </div>
+        <div id="st-${c.id}" class="status"></div>
+        <audio id="aud-${c.id}" controls style="display:none;"></audio>
+      `;
+      container.appendChild(card);
+    });
+  }
 
-    function getKidParams(age, gender) {
-      const factor = (18 - age) / 17;
-      const basePitch = gender === 'girl' ? 1.05 : 1.00;
-      const pitch = basePitch + factor * 0.42;
-      const speed = 0.96 + (age < 6 ? 0.08 : age < 12 ? 0.04 : 0.0);
-      const style = gender === 'girl'
-        ? `Speak like a cute ${age}-year-old little girl.`
-        : `Speak like a cute ${age}-year-old little boy.`;
-      return { pitch, speed, style };
-    }
+  function onSpeedChange(id, val) {
+    document.getElementById('spdVal-' + id).textContent = parseFloat(val).toFixed(2) + 'x';
+    const aud = document.getElementById('aud-' + id);
+    if (aud) aud.playbackRate = parseFloat(val);
+  }
 
-    function pcmBase64ToFloat32(base64) {
-      const bin = atob(base64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const pcm16 = new Int16Array(bytes.buffer);
-      const f32 = new Float32Array(pcm16.length);
-      for (let i = 0; i < pcm16.length; i++) f32[i] = pcm16[i] / 32768;
-      return f32;
-    }
+  function base64ToArrayBuffer(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
 
-    function resampleToInt16(float32Data, pitch, speed) {
-      const rate = pitch * speed;
-      const outLen = Math.max(1, Math.floor(float32Data.length / rate));
-      const out = new Int16Array(outLen);
-      for (let i = 0; i < outLen; i++) {
-        const src = i * rate;
-        const i0 = Math.floor(src);
-        const i1 = Math.min(i0 + 1, float32Data.length - 1);
-        const frac = src - i0;
-        const sample = float32Data[i0] * (1 - frac) + float32Data[i1] * frac;
-        out[i] = Math.max(-1, Math.min(1, sample)) * 32767;
+  function pcmToWavBlob(pcmBuffer, sampleRate = 24000) {
+    const pcm = new Int16Array(pcmBuffer);
+    const wavBuffer = new ArrayBuffer(44 + pcm.length * 2);
+    const view = new DataView(wavBuffer);
+    const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + pcm.length * 2, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, pcm.length * 2, true);
+    for (let i = 0; i < pcm.length; i++) view.setInt16(44 + i * 2, pcm[i], true);
+    return new Blob([wavBuffer], { type: 'audio/wav' });
+  }
+
+  async function callGeminiTTS(text, voiceName, promptHint) {
+    const key = getNextGeminiKey();
+    if (!key) throw new Error('Age upore Gemini API Key save koro!');
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(key)}`;
+    const body = {
+      contents: [{ parts: [{ text: `${promptHint}\nSpeak the following text naturally:\n${text}` }] }],
+      generationConfig: {
+        responseModalities: ['AUDIO'],
+        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
       }
-      return out;
+    };
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!res.ok) {
+      const err = await res.text();
+      throw new Error(`API Error (${res.status}): ${err.slice(0, 120)}`);
     }
+    const data = await res.json();
+    const inline = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+    if (!inline?.data) throw new Error('Audio data pawa jayni.');
+    const pcmBuf = base64ToArrayBuffer(inline.data);
+    return pcmToWavBlob(pcmBuf, 24000);
+  }
 
-    function encodeMP3(int16Samples, sampleRate) {
-      const mp3enc = new lamejs.Mp3Encoder(1, sampleRate, 128);
-      const chunks = [];
-      const blockSize = 1152;
-      for (let i = 0; i < int16Samples.length; i += blockSize) {
-        const buf = mp3enc.encodeBuffer(int16Samples.subarray(i, i + blockSize));
-        if (buf.length > 0) chunks.push(buf);
-      }
-      const end = mp3enc.flush();
-      if (end.length > 0) chunks.push(end);
-      return new Blob(chunks, { type: 'audio/mp3' });
-    }
+  async function previewVoice(id) {
+    const c = CHARACTERS.find(x => x.id === id);
+    const text = document.getElementById('txt-' + id).value.trim();
+    const st = document.getElementById('st-' + id);
+    const btn = document.getElementById('prev-' + id);
+    const dlBtn = document.getElementById('dl-' + id);
+    if (!text) { st.textContent = '⚠️ Age dialogue likho!'; return; }
 
-    async function generateVoice(charId) {
-      const keys = getKeys();
-      const statusEl = document.getElementById(`status-${charId}`);
-      if (keys.length === 0) {
-        statusEl.className = 'status err';
-        statusEl.textContent = 'আগে ওপরে অন্তত ১টি Gemini API Key দাও! (Need API? বাটনে ক্লিক করো)';
-        return;
-      }
-      const text = document.getElementById(`text-${charId}`).value.trim();
-      if (!text) {
-        statusEl.className = 'status err';
-        statusEl.textContent = 'আগে টেক্সট বক্সে ডায়লগ লেখো!';
-        return;
-      }
+    const emo = document.getElementById('emo-' + id).value;
+    const age = c.isKid ? ` The character is ${document.getElementById('age-' + id).value} years old.` : '';
+    const langHint = currentLang === 'bn' ? 'Language: Bengali.' : 'Language: Hindi.';
+    const promptHint = `${langHint} ${c.style}${age} Emotion: ${emo}.`;
 
-      const c = CHARACTERS.find(x => x.id === charId);
-      let pitch = c.pitch, speed = c.speed, style = c.style;
-      let fileTag = charId;
-
-      if (c.isKid) {
-        const age = parseInt(document.getElementById(`age-${charId}`).value, 10);
-        const kp = getKidParams(age, c.gender);
-        pitch = kp.pitch; speed = kp.speed; style = kp.style;
-        fileTag = `${charId}-${age}y`;
-      }
-
-      const selectedMode = document.getElementById('modelSelect').value;
-      const modelsToTry = selectedMode === 'auto' ? MODELS : [selectedMode];
-
-      const card = document.getElementById(`card-${charId}`);
-      const btn = document.getElementById(`btn-${charId}`);
-      const dl = document.getElementById(`dl-${charId}`);
-      const audio = document.getElementById(`audio-${charId}`);
-
-      card.classList.add('loading');
-      btn.disabled = true;
-      dl.style.display = 'none';
-      audio.style.display = 'none';
-
-      let lastErr = null;
-      for (const modelName of modelsToTry) {
-        for (let attempt = 0; attempt < keys.length; attempt++) {
-          const keyIdx = (currentKeyIndex + attempt) % keys.length;
-          const apiKey = keys[keyIdx];
-          statusEl.className = 'status';
-          statusEl.textContent = `ভয়েস তৈরি হচ্ছে: ${modelName} (Key #${keyIdx + 1})...`;
-
-          try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
-            const res = await fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: `${style} Speak naturally in ${currentLang}.\nSay: ${text}` }] }],
-                generationConfig: {
-                  responseModalities: ['AUDIO'],
-                  speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: c.voice } } }
-                }
-              })
-            });
-            const data = await res.json();
-            if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
-
-            const b64 = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-            if (!b64) throw new Error('অডিও পাওয়া যায়নি।');
-
-            const f32 = pcmBase64ToFloat32(b64);
-            const int16 = resampleToInt16(f32, pitch, speed);
-            const mp3Blob = encodeMP3(int16, 24000);
-            const urlObj = URL.createObjectURL(mp3Blob);
-
-            audio.src = urlObj;
-            audio.style.display = 'block';
-            audio.play().catch(() => {});
-
-            dl.href = urlObj;
-            dl.download = `ags-${fileTag}-${currentLang.toLowerCase()}.mp3`;
-            dl.style.display = 'inline-flex';
-
-            currentKeyIndex = (keyIdx + 1) % keys.length;
-            statusEl.className = 'status ok';
-            statusEl.textContent = `✓ রেডি! (${modelName} | Key #${keyIdx + 1})`;
-            card.classList.remove('loading');
-            btn.disabled = false;
-            return;
-          } catch (err) {
-            lastErr = err;
-          }
-        }
-      }
-
-      card.classList.remove('loading');
+    btn.disabled = true;
+    st.textContent = '⏳ Preview toiri hochhe...';
+    try {
+      const wavBlob = await callGeminiTTS(text, c.voice, promptHint);
+      audioCache[id] = wavBlob;
+      const aud = document.getElementById('aud-' + id);
+      aud.src = URL.createObjectURL(wavBlob);
+      aud.style.display = 'block';
+      aud.playbackRate = parseFloat(document.getElementById('spd-' + id).value);
+      aud.play().catch(() => {});
+      dlBtn.disabled = false;
+      st.textContent = '✅ Ready! Speed slider ghuriye shune nao, tarpor Download click koro.';
+    } catch (e) {
+      st.textContent = '❌ ' + e.message;
+    } finally {
       btn.disabled = false;
-      statusEl.className = 'status err';
-      statusEl.textContent = `সব মডেল/কী ব্যস্ত আছে: ${lastErr?.message || 'Unknown error'}`;
     }
+  }
 
-    (function init() {
-      renderCards();
-      try {
-        const saved = JSON.parse(localStorage.getItem('ags_gemini_keys') || '[]');
-        if (saved.length) {
-          document.getElementById('apiKeys').value = saved.join('\n');
-          document.getElementById('keyBadge').textContent = `${saved.length} key${saved.length === 1 ? '' : 's'} saved`;
+  async function downloadAdjusted(id) {
+    const wavBlob = audioCache[id];
+    const st = document.getElementById('st-' + id);
+    if (!wavBlob) return;
+    const rate = parseFloat(document.getElementById('spd-' + id).value);
+    st.textContent = `⏳ ${rate}x speed-e file render hochhe...`;
+
+    try {
+      const arrBuf = await wavBlob.arrayBuffer();
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const decoded = await ctx.decodeAudioData(arrBuf);
+      const newLen = Math.max(1, Math.floor(decoded.length / rate));
+      const offline = new OfflineAudioContext(1, newLen, decoded.sampleRate);
+      const src = offline.createBufferSource();
+      src.buffer = decoded;
+      src.playbackRate.value = rate;
+      src.connect(offline.destination);
+      src.start();
+      const rendered = await offline.startRendering();
+
+      const ch = rendered.getChannelData(0);
+      const pcm = new Int16Array(ch.length);
+      for (let i = 0; i < ch.length; i++) {
+        const s = Math.max(-1, Math.min(1, ch[i]));
+        pcm[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+      }
+      const outBlob = pcmToWavBlob(pcm.buffer, rendered.sampleRate);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(outBlob);
+      const c = CHARACTERS.find(x => x.id === id);
+      a.download = `${getCharName(c).replace(/\s+/g, '_')}_${rate}x.wav`;
+      a.click();
+      st.textContent = '✅ Download shuru hoye geche!';
+    } catch (e) {
+      st.textContent = '❌ Download error: ' + e.message;
+    }
+  }
+
+  // ANIMAL TAB
+  function selectAnimalCat(cat, btn) {
+    currentAnimalCat = cat;
+    btn.parentElement.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderAnimalChips();
+  }
+  function selectAnimalMood(mood, btn) {
+    currentAnimalMood = mood;
+    btn.parentElement.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  function renderAnimalChips() {
+    const box = document.getElementById('animalChips');
+    box.innerHTML = ANIMAL_CHIPS[currentAnimalCat].map(item =>
+      `<button class="chip" onclick="document.getElementById('animalInput').value='${item}'">${item}</button>`
+    ).join('');
+  }
+  async function generateAnimalVoice() {
+    const name = document.getElementById('animalInput').value.trim();
+    const st = document.getElementById('animalStatus');
+    if (!name) { st.textContent = '⚠️ Age ekta animal/bird/keet select koro ba likho!'; return; }
+    st.textContent = '⏳ Cartoon voice imitation toiri hochhe...';
+    try {
+      const prompt = `Imitate a realistic cartoon sound of "${name}" (${currentAnimalCat}) in a ${currentAnimalMood} mood. Make expressive vocalizations.`;
+      const wavBlob = await callGeminiTTS(name, 'Puck', prompt);
+      const aud = document.getElementById('animalAudio');
+      aud.src = URL.createObjectURL(wavBlob);
+      aud.style.display = 'block';
+      aud.play().catch(() => {});
+      st.textContent = '✅ Ready! Audio player theke shuno ba 3-dot click kore download koro.';
+    } catch (e) {
+      st.textContent = '❌ ' + e.message;
+    }
+  }
+  function searchAnimalRealSFX() {
+    const name = document.getElementById('animalInput').value.trim() || currentAnimalCat;
+    const kw = name.includes('/') ? name.split('/')[1].trim() : name;
+    document.getElementById('animalLinks').innerHTML = `
+      <div class="result-item">
+        <span>Real copyright-free "${kw}" sound search:</span>
+        <div class="btn-row">
+          <a class="btn btn-orange" target="_blank" href="https://pixabay.com/sound-effects/search/${encodeURIComponent(kw)}/">Pixabay</a>
+          <a class="btn btn-preview" target="_blank" href="https://mixkit.co/free-sound-effects/${encodeURIComponent(kw.toLowerCase())}/">Mixkit</a>
+        </div>
+      </div>`;
+  }
+
+  // SFX SMART SEARCH
+  async function translateToEnglishKeyword(userText) {
+    const key = getNextGeminiKey();
+    if (!key) return userText;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: `Convert this sound effect request into 1 to 3 simple English search keywords only (no explanation): "${userText}"` }] }]
+      })
+    });
+    const data = await res.json();
+    return (data?.candidates?.[0]?.content?.parts?.[0]?.text || userText).trim().replace(/['"]/g, '');
+  }
+
+  async function smartSearchSFX() {
+    const raw = document.getElementById('sfxQuery').value.trim();
+    const st = document.getElementById('sfxSearchStatus');
+    const out = document.getElementById('sfxResults');
+    if (!raw) { st.textContent = '⚠️ Age sound description likho!'; return; }
+    st.textContent = '⏳ Keyword bujha hochhe...';
+    const kw = await translateToEnglishKeyword(raw);
+    st.textContent = `🔎 Search Keyword: "${kw}"`;
+
+    out.innerHTML = `
+      <div class="result-item">
+        <span>Copyright-free direct search for <strong>${kw}</strong>:</span>
+        <div class="btn-row">
+          <a class="btn btn-orange" target="_blank" href="https://pixabay.com/sound-effects/search/${encodeURIComponent(kw)}/">Open Pixabay SFX</a>
+          <a class="btn btn-preview" target="_blank" href="https://mixkit.co/free-sound-effects/search/?q=${encodeURIComponent(kw)}">Open Mixkit SFX</a>
+        </div>
+      </div>`;
+  }
+
+  // BUILT-IN BG SOUND SYNTHESIZER (up to 5 min)
+  function createBGSound() {
+    const type = document.getElementById('bgType').value;
+    const sec = parseInt(document.getElementById('bgDuration').value, 10);
+    const st = document.getElementById('bgStatus');
+    const btn = document.getElementById('btnGenBG');
+    btn.disabled = true;
+    st.textContent = `⏳ ${sec} second-er "${type}" BG sound toiri hochhe...`;
+
+    setTimeout(() => {
+      const sr = 22050;
+      const len = sr * sec;
+      const pcm = new Int16Array(len);
+      let lastOut = 0;
+
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        let sample = 0;
+        if (type === 'rain') {
+          const white = Math.random() * 2 - 1;
+          lastOut = (lastOut + 0.08 * white) / 1.08;
+          sample = lastOut * 1.8;
+        } else if (type === 'wind') {
+          const white = Math.random() * 2 - 1;
+          lastOut = (lastOut + 0.015 * white) / 1.015;
+          sample = lastOut * (1.2 + 0.8 * Math.sin(2 * Math.PI * 0.12 * t));
+        } else if (type === 'river') {
+          const white = Math.random() * 2 - 1;
+          lastOut = (lastOut + 0.04 * white) / 1.04;
+          sample = lastOut * (1.0 + 0.5 * Math.sin(2 * Math.PI * 0.25 * t));
+        } else if (type === 'crickets') {
+          const pulse = Math.sin(2 * Math.PI * 1.5 * t) > 0.6 ? 1 : 0;
+          sample = pulse * 0.12 * Math.sin(2 * Math.PI * 4200 * t) * Math.sin(2 * Math.PI * 28 * t);
+        } else if (type === 'heartbeat') {
+          const beat = t % 1.0;
+          const b1 = beat < 0.12 ? Math.sin(2 * Math.PI * 55 * beat) * Math.exp(-beat * 22) : 0;
+          const b2 = (beat > 0.18 && beat < 0.3) ? Math.sin(2 * Math.PI * 48 * (beat - 0.18)) * Math.exp(-(beat - 0.18) * 24) * 0.7 : 0;
+          sample = (b1 + b2) * 0.9;
         }
-      } catch (e) {}
-    })();
-  </script>
+        pcm[i] = Math.max(-1, Math.min(1, sample)) * 32767;
+      }
+
+      const blob = pcmToWavBlob(pcm.buffer, sr);
+      const url = URL.createObjectURL(blob);
+      const aud = document.getElementById('bgAudio');
+      aud.src = url;
+      aud.style.display = 'block';
+      const dl = document.getElementById('dlBG');
+      dl.href = url;
+      dl.download = `ags_${type}_${sec}s.wav`;
+      dl.style.display = 'inline-block';
+      st.textContent = `✅ Ready! ${sec} second-er BG sound toiri hoye geche.`;
+      btn.disabled = false;
+    }, 80);
+  }
+
+  // FREE IMAGE TAB
+  function addImgTag(tag) {
+    const inp = document.getElementById('imgPrompt');
+    inp.value = inp.value ? `${inp.value}, ${tag}` : tag;
+  }
+  function createAIImage() {
+    const prompt = document.getElementById('imgPrompt').value.trim();
+    const st = document.getElementById('imgStatus');
+    const box = document.getElementById('imgPreview');
+    if (!prompt) { st.textContent = '⚠️ Age image description likho!'; return; }
+    st.textContent = '⏳ AI image toiri hochhe...';
+    const seed = Math.floor(Math.random() * 999999);
+    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=576&nologo=true&seed=${seed}`;
+    box.innerHTML = `<img src="${url}" alt="AI Generated" onload="document.getElementById('imgStatus').textContent='✅ Image ready! Right-click ba long-press kore save koro.'" onerror="document.getElementById('imgStatus').textContent='❌ Image load hoyni, abar try koro.'" />`;
+  }
+  function openPinterest() {
+    const q = document.getElementById('imgPrompt').value.trim() || 'cartoon background png';
+    window.open(`https://www.pinterest.com/search/pins/?q=${encodeURIComponent(q)}`, '_blank');
+  }
+
+  // INIT
+  loadKeys();
+  renderHumanCards();
+  renderAnimalChips();
+</script>
 </body>
 </html>
