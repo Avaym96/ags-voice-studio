@@ -51,7 +51,7 @@
     .lang-toggle { display: flex; gap: 8px; }
     .lang-btn {
       flex: 1;
-      padding: 9px;
+      padding: 9px 14px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: #0f172a;
@@ -238,6 +238,7 @@
     </div>
     <div class="btn-row">
       <button class="btn btn-dl" onclick="saveKeys()">💾 Save Keys</button>
+      <button class="btn btn-purple" onclick="openApiGuide()">❓ Need API?</button>
     </div>
   </div>
   <div id="keyStatus" class="status" style="margin-top:6px;"></div>
@@ -377,10 +378,32 @@
   </div>
 </section>
 
+<!-- API GUIDE MODAL -->
+<div id="apiGuideModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:9999; overflow:auto; padding:20px;">
+  <div style="max-width:720px; margin:0 auto; background:#1e293b; border:1px solid #334155; border-radius:14px; padding:18px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 style="color:#38bdf8;">❓ Gemini API Key kibhabe banabe?</h2>
+      <button class="btn btn-gray" style="flex:0;" onclick="closeApiGuide()">✖ Close</button>
+    </div>
+    <p style="font-size:0.88rem; color:#cbd5e1; margin-bottom:12px; line-height:1.6;">
+      1. <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:#38bdf8;">Google AI Studio</a> open koro.<br>
+      2. <strong>Create API key</strong> click kore <code>AIzaSy...</code> key-ta copy koro.<br>
+      3. Uporer <strong>Gemini API Keys</strong> box-e paste kore <strong>Save Keys</strong> click koro.
+    </p>
+    <div style="display:grid; gap:10px;">
+      <img src="step1.jpeg" alt="Step 1" style="width:100%; border-radius:8px; border:1px solid #334155;">
+      <img src="step2.jpeg" alt="Step 2" style="width:100%; border-radius:8px; border:1px solid #334155;">
+      <img src="step3.jpeg" alt="Step 3" style="width:100%; border-radius:8px; border:1px solid #334155;">
+      <img src="step4.jpeg" alt="Step 4" style="width:100%; border-radius:8px; border:1px solid #334155;">
+      <img src="step5.jpeg" alt="Step 5" style="width:100%; border-radius:8px; border:1px solid #334155;">
+    </div>
+  </div>
+</div>
+
 <script>
   let currentLang = 'bn';
   let keyIndex = 0;
-  let audioCache = {}; // stores { wavBlob, baseRate } per character id
+  let audioCache = {};
   let currentAnimalCat = 'animals';
   let currentAnimalMood = 'Normal';
 
@@ -424,6 +447,13 @@
     keet: ['ঝিঁঝিঁ পোকা / Cricket', 'মশা / Mosquito', 'মৌমাছি / Bee', 'ফড়িং / Grasshopper', 'মাছি / Fly']
   };
 
+  function openApiGuide() {
+    document.getElementById('apiGuideModal').style.display = 'block';
+  }
+  function closeApiGuide() {
+    document.getElementById('apiGuideModal').style.display = 'none';
+  }
+
   function openTab(tabId, btn) {
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -443,14 +473,17 @@
   }
 
   function saveKeys() {
-    localStorage.setItem('ags_gemini_keys', document.getElementById('geminiKeys').value.trim());
-    localStorage.setItem('ags_pixabay_key', document.getElementById('pixabayKey').value.trim());
+    const g = document.getElementById('geminiKeys').value.replace(/\s+/g, '');
+    const p = document.getElementById('pixabayKey').value.trim();
+    document.getElementById('geminiKeys').value = g;
+    localStorage.setItem('ags_gemini_keys', g);
+    localStorage.setItem('ags_pixabay_key', p);
     document.getElementById('keyStatus').textContent = '✅ API Keys browser-e save hoye geche!';
   }
 
   function getNextGeminiKey() {
     const raw = (document.getElementById('geminiKeys').value || localStorage.getItem('ags_gemini_keys') || '').trim();
-    const list = raw.split(/[\n,]+/).map(k => k.trim()).filter(Boolean);
+    const list = raw.split(/[\n,; ]+/).map(k => k.trim()).filter(Boolean);
     if (!list.length) return null;
     const k = list[keyIndex % list.length];
     keyIndex++;
@@ -590,7 +623,7 @@
     const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     if (!res.ok) {
       const err = await res.text();
-      throw new Error(`API Error (${res.status}): ${err.slice(0, 120)}`);
+      throw new Error(`API Error (${res.status}): ${err.slice(0, 140)}`);
     }
     const data = await res.json();
     const inline = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
